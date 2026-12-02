@@ -296,6 +296,8 @@ button.primary:hover{background:#940b14;color:#fff}
 .good{color:#333}.bad,.negative{color:#b80d19!important}
 }
 @media print{.position-track-fixed{background:#262626!important}.position-track-provisional{background:#a6a6a6!important}.provisional-cell{background:#f3f3f3!important;color:#444!important}}
+
+@media screen{.sticky-app-header .financial-dock .metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important}.metric-reference{font-size:11px;line-height:1.4;margin-top:5px}.metrics .featured .metric-reference{color:#ddd}@media(max-width:650px){.sticky-app-header .financial-dock .metrics{grid-template-columns:repeat(3,minmax(104px,1fr))!important;overflow-x:auto}.sticky-app-header .metrics>div{padding:10px 8px}.sticky-app-header .metrics strong{font-size:clamp(15px,4.2vw,20px)}.metric-reference{font-size:10px}}}
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
@@ -1311,10 +1313,9 @@ this.report = (c, months) => {
         const opt = F.optimize(ITEMS, s, this.state.strategy);
         const a=this.amount;
         const metrics = [
-          ['Revised investment baseline',c.base,'Original investment baseline for this review. Reset restores this baseline.'],
-          ['Current proposed investment',c.total,'Current funding ceiling = planned expenditure '+a(c.cost)+'. Scheduled cash = '+a(c.scheduled)+'.'],
-          ['Total funding reduction',c.saving,'Revised baseline '+a(c.base)+' minus current working funding '+a(c.total)+' = '+a(c.saving)+'. Planned cost reduction: '+a(c.costSaving)+'. Negative means funding increased.'],
-          ['CGO approved investment',approvedValue(c),'Total of allocations explicitly marked CGO Approved. CEO approval remains pending.'],
+          ['Current Investment',c.total,'Current funding ceiling = planned expenditure '+a(c.cost)+'. Scheduled cash = '+a(c.scheduled)+'.'],
+          ['Investment Reduction',c.saving,'Revised baseline '+a(c.base)+' minus current working funding '+a(c.total)+' = '+a(c.saving)+'. Planned cost reduction: '+a(c.costSaving)+'. Negative means funding increased.'],
+          ['CGO Approved Investment',approvedValue(c),'Total of allocations explicitly marked CGO Approved. CEO approval remains pending.'],
 
         ];
         return titleElement("div", { className: this.state.presentation ? 'presentation' : '',onMouseMove:e=>this.chartHover(e),onMouseLeave:()=>this.chartHide(),onFocus:e=>this.chartHover(e),onBlur:()=>this.chartHide(),onKeyDown:e=>{if(e.key==='Escape')this.chartHide();},onTouchStart:e=>{const t=e.touches&&e.touches[0];if(t)this.chartHover({target:e.target,clientX:t.clientX,clientY:t.clientY,type:'touch'});}},
@@ -1332,12 +1333,10 @@ this.report = (c, months) => {
                     titleElement("button", { onClick: this.resetAll }, "Reset all"),
                     titleElement("button", { onClick: () => { if(this.financeView(this.calc).valid)this.printReport('draft'); } }, "Print / PDF"),
                     titleElement("button", { onClick: () => this.setState({ presentation: !this.state.presentation }) }, this.state.presentation ? 'Exit presentation' : 'Presentation'))),
-            titleElement("div", { className: "financial-dock" }, titleElement("section", { className: "metrics" }, metrics.map(([label, n, explanation], i) => titleElement("div", { className: i === 1 ? 'featured' : '', key: label },
+            titleElement("div", { className: "financial-dock" }, titleElement("section", { className: "metrics" }, metrics.map(([label, n, explanation], i) => titleElement("div", { className: i === 0 ? 'featured' : '', key: label, title:explanation },
                 titleElement("small", {className:"metric-label"}, label),
                 titleElement("strong", {className:n<0?"negative":""}, this.amount(Number(n))),
-                i === 2 && titleElement("small", null,
-                    (c.base?c.saving/c.base*100:0).toFixed(2),
-                    "% of ceiling")))),
+                i === 0 ? titleElement("small",{className:"metric-reference"},"Baseline: "+this.amount(c.base)) : i === 1 ? titleElement("small",{className:"metric-reference"},(c.base?c.saving/c.base*100:0).toFixed(2),"% of baseline") : titleElement("small",{className:"metric-reference"},approvedValue(c)===0?"Awaiting approval":"CGO approval recorded")))),
             titleElement("nav", null,
                 [['Executive cockpit','Executive overview'],['Simulator','Investment simulator'],['Scenarios','Scenario comparison'],['Report','Management report']].map(([t,label]) => titleElement('button',{className:this.state.tab===t?'active':'',key:t,onClick:()=>this.setState({tab:t})},label)),
                 titleElement("span", null,
