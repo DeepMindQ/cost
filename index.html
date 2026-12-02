@@ -494,9 +494,8 @@ this.report = (c, months) => {
   h('small',null,'Payer transfers are not cost reductions.'),
   section('06 / Scenario comparison'),
   table(['Scenario','Funding ceiling','Planned cost','Scheduled cash','Funding reduction'],[{name:'Working · '+s.name,calc:c},...d.library.map(sc=>({name:sc.name+(d.agreed===sc.created?' · FINAL AGREED':''),calc:F.calculate(ITEMS,sc)}))].map(x=>[x.name,money(x.calc.total),money(x.calc.cost),money(x.calc.scheduled),money(x.calc.saving)])),
-  section('07 / Management decisions and audit'),
+  section('07 / Management decisions'),
   table(['Expenditure','Decision','Owner','Evidence','Notes'],c.lines.map(l=>[l.item.name,l.row.status,l.row.owner||'—',l.row.reference||'—',l.row.note||'—'])),
-  h('h3',null,'Recorded changes'),d.audit.length?table(['Date / time','Action','Funding movement'],d.audit.map(a=>[a.at,a.action,money(a.change)])):h('p',null,'No changes recorded.'),
   h('p',null,'Prepared for management discussion · Financial Intelligence & Optimization Studio V9.7 · Private & confidential')
  );
 };
@@ -836,6 +835,33 @@ this.report = (c, months) => {
                                 React.createElement("tbody", null, rows.map(this.row)))))),
                 this.state.tab === 'Scenarios' && React.createElement(Fragment, null,
                     this.scenarioSummary(c),
+                    this.fold('Data backup and currency settings (optional)',React.createElement("section", { className: "panel" },
+                        React.createElement("h3", null, "Data backup and currency settings"),
+                        React.createElement("div", { className: "actions" },
+                            React.createElement("button", { className: "primary", onClick: this.save }, "Download portable HTML"),
+                            React.createElement("button", { onClick: () => download('Achala_V9_backup.json', JSON.stringify(d, null, 2), 'application/json') }, "JSON backup"),
+                            React.createElement("label", { className: "filebutton" },
+                                "Import JSON",
+                                React.createElement("input", { type: "file", accept: ".json", onChange: (e) => { var _a; const file = (_a = e.target.files) === null || _a === void 0 ? void 0 : _a[0]; if (!file)
+                                        return; const reader = new FileReader(); reader.onload = () => { try {
+                                        const v = migrate(JSON.parse(String(reader.result)));
+                                        if (!valid(v))
+                                            throw Error();
+                                        if (confirm('Replace current working state?'))
+                                            this.commit('Imported backup', x => Object.assign(x, v));
+                                    }
+                                    catch {
+                                        this.setState({ notice: 'Invalid backup. Current state unchanged.' });
+                                    } }; reader.readAsText(file); } })),
+                            React.createElement("button", { onClick: () => { const esc = (x) => '"' + String(x).replace(/^[=+@-]/, "'                    this.scenarioSummary(c),").replace(/"/g, '""') + '"'; download('Achala_V9.csv', [['Item', 'Currency', 'Periods', 'Submitted total', 'Working total', 'Funding reduction', 'Decision'], ...c.lines.map(l => [l.item.name, s.currency, l.item.periodCount, this.money(l.base), this.money(l.total), this.money(l.saving), l.row.status])].map(r => r.map(esc).join(',')).join('\n'), 'text/csv'); } }, "CSV export")),
+                        React.createElement("div", { className: "fields" },
+                            React.createElement("label", null,
+                                "USD per AED",
+                                React.createElement("input", { type: "number", step: "any", key: 'usd' + s.rates.USD, defaultValue: s.rates.USD, onBlur: (e) => this.commit('USD rate updated', x => x.scenario.rates.USD = Number(e.target.value)) })),
+                            React.createElement("label", null,
+                                "EUR per AED",
+                                React.createElement("input", { type: "number", step: "any", key: 'eur' + s.rates.EUR, defaultValue: s.rates.EUR, onBlur: (e) => this.commit('EUR rate updated', x => x.scenario.rates.EUR = Number(e.target.value)) }))),
+                        React.createElement("p", null, "Changes are saved automatically in this browser. Portable HTML is a standalone editable copy; JSON is a full recovery backup; CSV is for spreadsheet analysis. Currency rates are offline planning inputs."))),
                     this.fold('Compare investment groups and monthly funding',this.scenarioDetails(c,allMonths)),
                     React.createElement("div", { className: "sectiontitle" },
                         React.createElement("div", null,
@@ -935,37 +961,9 @@ this.report = (c, months) => {
                 this.state.tab === 'Report' && React.createElement(Fragment, null,
                     React.createElement("div", { className: "sectiontitle" },
                         React.createElement("div", null,
-                            React.createElement("small", null, "EXPORT AND RECOVERY"),
+                            React.createElement("small", null, "MANAGEMENT REPORT"),
                             React.createElement("h2", null, "Financial statement")),
-                        React.createElement("span", { className: "pill" }, c.valid ? 'Reconciled' : 'Invalid')),
-                    React.createElement("section", { className: "panel" },
-                        React.createElement("h3", null, "Save and restore"),
-                        React.createElement("div", { className: "actions" },
-                            React.createElement("button", { className: "primary", onClick: this.save }, "Download portable HTML"),
-                            React.createElement("button", { onClick: () => download('Achala_V9_backup.json', JSON.stringify(d, null, 2), 'application/json') }, "JSON backup"),
-                            React.createElement("label", { className: "filebutton" },
-                                "Import JSON",
-                                React.createElement("input", { type: "file", accept: ".json", onChange: (e) => { var _a; const file = (_a = e.target.files) === null || _a === void 0 ? void 0 : _a[0]; if (!file)
-                                        return; const reader = new FileReader(); reader.onload = () => { try {
-                                        const v = migrate(JSON.parse(String(reader.result)));
-                                        if (!valid(v))
-                                            throw Error();
-                                        if (confirm('Replace current working state?'))
-                                            this.commit('Imported backup', x => Object.assign(x, v));
-                                    }
-                                    catch {
-                                        this.setState({ notice: 'Invalid backup. Current state unchanged.' });
-                                    } }; reader.readAsText(file); } })),
-                            React.createElement("button", { onClick: () => { const esc = (x) => '"' + String(x).replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '"'; download('Achala_V9.csv', [['Item', 'Currency', 'Periods', 'Submitted total', 'Working total', 'Funding reduction', 'Decision'], ...c.lines.map(l => [l.item.name, s.currency, l.item.periodCount, this.money(l.base), this.money(l.total), this.money(l.saving), l.row.status])].map(r => r.map(esc).join(',')).join('\n'), 'text/csv'); } }, "CSV export"),
-                            React.createElement("button", { onClick: () => window.print() }, "Print / PDF")),
-                        React.createElement("div", { className: "fields" },
-                            React.createElement("label", null,
-                                "USD per AED",
-                                React.createElement("input", { type: "number", step: "any", key: 'usd' + s.rates.USD, defaultValue: s.rates.USD, onBlur: (e) => this.commit('USD rate updated', x => x.scenario.rates.USD = Number(e.target.value)) })),
-                            React.createElement("label", null,
-                                "EUR per AED",
-                                React.createElement("input", { type: "number", step: "any", key: 'eur' + s.rates.EUR, defaultValue: s.rates.EUR, onBlur: (e) => this.commit('EUR rate updated', x => x.scenario.rates.EUR = Number(e.target.value)) }))),
-                        React.createElement("p", null, "Changes are saved automatically in this browser. Export portable HTML or JSON for sharing or backup. Offline reference rates initially dated 2 December 2026.")),
+                        React.createElement("div", {className:"actions"},React.createElement("span", { className: "pill" }, c.valid ? 'Reconciled' : 'Invalid'),React.createElement("button",{className:"primary",disabled:!c.valid,onClick:()=>window.print()},"Print / PDF"))),
                     this.report(c, allMonths))),
             React.createElement("div", { className: "printonly" }, this.report(c, allMonths)),
             React.createElement("footer", null, "Achala \u00B7 Financial planning model \u00B7 No actual expenditure recognition implied \u00B7 V9.7 streamlined build"));
