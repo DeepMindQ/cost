@@ -724,6 +724,18 @@ button.info-trigger,button.component-info.info-trigger,.v10-row button.info-trig
 .skyline-stack i,.bridge-well i,.skyline-selection,.finance-bar-track i,.payer-share-track i,.executive-heatmap td,.ring-graphic svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
 
+
+/* SVG skyline: explicit drawing coordinates independent of parent percentage heights. */
+.skyline-svg-grid{display:grid!important;align-items:stretch!important;min-width:420px}
+.skyline-svg-grid .skyline-svg-column{display:grid!important;grid-template-rows:minmax(24px,auto) 136px minmax(24px,auto)!important;align-items:stretch!important;min-width:0;gap:6px}
+.skyline-svg-grid .skyline-svg-plot{display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:100%!important;height:136px!important;min-height:136px!important;max-height:none!important;max-width:none!important;overflow:visible!important}
+.skyline-svg-grid .skyline-svg-plot rect{visibility:visible!important;opacity:1!important}
+.skyline-svg-grid .skyline-svg-column>strong,.skyline-svg-grid .skyline-svg-column>small{align-self:center;text-align:center}
+@media print{
+.skyline-svg-grid{min-width:0!important}
+.skyline-svg-grid .skyline-svg-column{grid-template-rows:auto 76px auto!important}
+.skyline-svg-grid .skyline-svg-plot{height:76px!important;min-height:76px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
@@ -1704,10 +1716,16 @@ this.report = (c, months) => {
       const ringSvg=h('svg',{viewBox:'0 0 180 180',role:'img','aria-label':'Fixed '+m(t.fixed)+'; provisional '+m(t.provisional)},h('circle',{cx:90,cy:90,r:71,fill:'none',stroke:t.amount?'#9c9c9c':'#e5e5e5',strokeWidth:17}),h('circle',{cx:90,cy:90,r:71,fill:'none',stroke:'#b80d19',strokeWidth:17,strokeDasharray:(circle*p(t.fixed,t.amount)/100)+' '+circle,transform:'rotate(-90 90 90)'}));
       const ring=h('div',{className:'executive-ring'},h('div',{className:'ring-graphic'},ringSvg,h('div',{className:'ring-center'},h('small',null,'Total ceiling'),h('strong',null,m(t.amount)))),h('div',{className:'ring-labels'},...[['Fixed investment',t.fixed,'#b80d19'],['Provisional investment',t.provisional,'#9c9c9c']].map(([name,n,color])=>h('div',{key:name},h('small',null,h('i',{style:{background:color}}),name),h('strong',null,m(n)),h('small',null,p(n,t.amount).toFixed(2)+'%')))));
       const data=months.map(k=>({name:k,...(v.months[k]||v.zero())})),mx=Math.max(1,...data.map(g=>g.amount));
-      const skyline=h('div',{className:'skyline-scroll'},h('div',{className:'funding-skyline',style:{gridTemplateColumns:'repeat('+Math.max(1,data.length)+',minmax(52px,1fr))'}},...data.map(g=>{
+      const skyline=h('div',{className:'skyline-scroll'},h('div',{className:'funding-skyline skyline-svg-grid',style:{gridTemplateColumns:'repeat('+Math.max(1,data.length)+',minmax(52px,1fr))'}},...data.map(g=>{
         const chosen=sel?v.entries.filter(e=>e.month===g.name&&e.category===sel).reduce((a,e)=>a+e.amount,0):0;
-        const stack=h('div',{className:'skyline-stack',style:{height:p(g.amount,mx)+'%'}},h('i',{style:{height:p(g.provisional,g.amount)+'%',background:'#9c9c9c'}}),h('i',{style:{height:p(g.fixed,g.amount)+'%',background:'#b80d19'}}));
-        return h('div',{className:'skyline-column',key:g.name,...this.chartTip(g.name,['Fixed: '+m(g.fixed),'Provisional: '+m(g.provisional),'Total: '+m(g.amount),...(sel?[sel+': '+m(chosen)]:[])],!report)},h('strong',null,m(g.amount)),h('div',{className:'skyline-well'},stack,sel&&h('i',{className:'skyline-selection',style:{height:p(chosen,mx)+'%'}})),h('small',null,g.name));
+        const H=132,base=134,fixed=H*g.fixed/mx,provisional=H*g.provisional/mx,highlight=H*chosen/mx;
+        const plot=h('svg',{className:'skyline-svg-plot',width:80,height:136,viewBox:'0 0 80 136',preserveAspectRatio:'none',role:'img','aria-label':g.name+' · Fixed '+m(g.fixed)+' · Provisional '+m(g.provisional)},
+          ...[2,35,68,101,134].map(y=>h('line',{key:y,x1:0,x2:80,y1:y,y2:y,stroke:'#e3e3e3',strokeWidth:1,vectorEffect:'non-scaling-stroke'})),
+          h('rect',{x:16,y:base-fixed,width:48,height:fixed,fill:'#b80d19'}),
+          h('rect',{x:16,y:base-fixed-provisional,width:48,height:provisional,fill:'#9c9c9c'}),
+          sel&&h('rect',{x:67,y:base-highlight,width:9,height:highlight,fill:'#202124'}),
+          h('line',{x1:0,x2:80,y1:base,y2:base,stroke:'#a3a3a3',strokeWidth:1,vectorEffect:'non-scaling-stroke'}));
+        return h('div',{className:'skyline-column skyline-svg-column',key:g.name,...this.chartTip(g.name,['Fixed: '+m(g.fixed),'Provisional: '+m(g.provisional),'Total: '+m(g.amount),...(sel?[sel+': '+m(chosen)]:[])],!report)},h('strong',null,m(g.amount)),plot,h('small',null,g.name));
       })));
       const bridgeData=[['Baseline',0,c.base,c.base],['Reductions',c.base-c.gross,c.base,-c.gross],['Additions',c.base-c.gross,t.amount,c.adds],['Current',0,t.amount,t.amount]],bm=Math.max(1,c.base,t.amount,c.base-c.gross);
       const bridge=h('div',{className:'financial-bridge'},...bridgeData.map(([name,lo,hi,n],i)=>h('div',{className:'bridge-column',key:name,...this.chartTip(name,[m(n)],!report)},h('strong',null,m(n)),h('div',{className:'bridge-well'},h('i',{style:{bottom:p(Math.min(lo,hi),bm)+'%',height:Math.max(.5,p(Math.abs(hi-lo),bm))+'%',background:i===3?'#b80d19':i===0?'#202124':'#a3a3a3'}})),h('small',null,name))));
