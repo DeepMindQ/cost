@@ -82,7 +82,7 @@ header h1{font-size:19px;letter-spacing:.65px}.panel h2,.sectiontitle h2{letter-
   .printonly .report .investment-heading{break-after:avoid!important}
   .printonly .report .chart-hit{display:none!important}
 }
-</style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
+@media print{.printonly .report .investment-group{break-inside:avoid;page-break-inside:avoid}.printonly .report .investment-table,.printonly .report .adjustment-scroll{break-inside:auto}.printonly .report table thead{display:table-header-group}.printonly .report table tr{break-inside:avoid;page-break-inside:avoid}.printonly .report .report-chart-row{break-inside:avoid;page-break-inside:avoid}.printonly .report .r-newpage{break-before:auto;page-break-before:auto}.printonly .report .r-section{break-after:avoid;page-break-after:avoid}}</style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
 
@@ -537,6 +537,94 @@ this.report = (c, months) => {
  );
 };
     }
+
+    printReport(){
+      if(!this.calc.valid)return;
+      const source=document.querySelector('.printonly .report');
+      if(!source){window.print();return;}
+      if(this.printFrame&&this.printFrame.isConnected)this.printFrame.remove();
+      const frame=document.createElement('iframe');
+      frame.title='UAE investment report print preview';
+      frame.setAttribute('aria-hidden','true');
+      Object.assign(frame.style,{position:'fixed',left:'-20000px',top:'0',width:'270mm',height:'185mm',border:'0'});
+      document.body.appendChild(frame);this.printFrame=frame;
+      try{
+        const doc=frame.contentDocument,win=frame.contentWindow;
+        doc.open();doc.write('<!doctype html><html><head><meta charset="utf-8"><title>UAE Investment Review</title></head><body><div id="root"><div><div class="printonly"><section class="panel report paginated-report"></section></div></div></div></body></html>');doc.close();
+        const style=doc.createElement('style');
+        style.textContent=Array.from(document.querySelectorAll('style')).map(x=>x.textContent.replace(/@media\s+print\b/g,'@media all')).join('\n')+
+          '\n.paginated-report{display:block!important}.print-page{display:flow-root!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box;break-after:page;page-break-after:always}.print-page:last-child{break-after:auto;page-break-after:auto}.print-unit{display:flow-root;min-width:0;max-width:100%;margin:0 0 2mm;break-inside:avoid;page-break-inside:avoid}.print-unit.oversize{break-inside:auto!important;page-break-inside:auto!important}.print-unit.oversize tr{break-inside:auto!important;page-break-inside:auto!important}.print-unit .r-newpage{break-before:auto!important;page-break-before:auto!important}.print-unit .panel{margin-bottom:2mm!important}.print-unit .report-chart-row{margin-bottom:0!important}.print-unit .report-chart-wide{margin-bottom:0!important}.print-unit .investment-group{margin:0!important}.print-continued{font-size:9px;color:#626974;text-transform:uppercase;font-weight:bold;margin-bottom:2mm}.print-unit>h2,.print-unit>h3{break-after:avoid;page-break-after:avoid}.print-page .report-chart-row>.panel{break-inside:avoid!important}.print-page .allocation-line{break-inside:avoid!important}.print-page .c-heat thead{display:table-header-group}.print-page .report-chart-layout{display:block!important}.print-page .print-unit.oversize .panel{break-inside:auto!important;page-break-inside:auto!important}';
+        doc.head.appendChild(style);
+        const host=doc.querySelector('.paginated-report');
+        const ruler=doc.createElement('div');ruler.style.cssText='position:absolute;visibility:hidden;height:181mm;width:1px';doc.body.appendChild(ruler);
+        const limit=ruler.getBoundingClientRect().height;ruler.remove();
+        if(!Number.isFinite(limit)||limit<500)throw Error('Print page measurement failed');
+        const clone=node=>doc.importNode(node,true);
+        const unit=nodes=>{const el=doc.createElement('div');el.className='print-unit';nodes.forEach(n=>el.appendChild(clone(n)));return el;};
+        let page=null;
+        const nextPage=()=>{page=doc.createElement('div');page.className='print-page';host.appendChild(page);return page;};
+        const fits=el=>{page.appendChild(el);const good=page.getBoundingClientRect().height<=limit+0.5;if(!good)el.remove();return good;};
+        nextPage();
+        const append=(el)=>{
+          if(fits(el))return;
+          if(page.childElementCount)nextPage();
+          if(fits(el))return;
+          const table=el.querySelector('table'),bars=el.querySelector('.allocation-bars');
+          const rows=table?Array.from(table.tBodies).flatMap(body=>Array.from(body.rows)):bars?Array.from(bars.children):[];
+          if(!rows.length){el.classList.add('oversize');page.appendChild(el);nextPage();return;}
+          const chunk=(start,end)=>{
+            const out=el.cloneNode(true);
+            if(start){const label=doc.createElement('div');label.className='print-continued';const heading=el.querySelector('.investment-heading b,.c-title h3,h2,h3');label.textContent=(heading?heading.textContent.replace(/^[+−]\s*/,'')+' — ':'')+'Continued';out.prepend(label);}
+            if(table){const t=out.querySelector('table');const bodies=Array.from(t.tBodies);let j=0;bodies.forEach(body=>Array.from(body.rows).forEach(row=>{if(j<start||j>=end)row.remove();j++;}));if(end<rows.length&&t.tFoot)t.tFoot.remove();}
+            else{Array.from(out.querySelector('.allocation-bars').children).forEach((row,j)=>{if(j<start||j>=end)row.remove();});}
+            return out;
+          };
+          let start=0;
+          while(start<rows.length){
+            let best=null,end=start;
+            for(let j=start+1;j<=rows.length;j++){
+              const candidate=chunk(start,j);
+              if(!fits(candidate))break;
+              if(best)best.remove();
+              // The previous accepted chunk must not count towards the next candidate.
+              best=candidate;end=j;best.remove();
+            }
+            if(best&&end>start){
+              if(rows.length-end===1&&end-start>2){end--;best=chunk(start,end);}
+              page.appendChild(best);start=end;
+            }else{
+              const oversized=chunk(start,start+1);oversized.classList.add('oversize');page.appendChild(oversized);start++;
+            }
+            if(start<rows.length)nextPage();
+          }
+        };
+        const batches=[];
+        let pending=[];
+        const emit=nodes=>{batches.push([...pending,...nodes]);pending=[];};
+        const visit=node=>{
+          if(node.matches('h2,h3,h4')){pending.push(node);return;}
+          if(node.matches('.investment-groups,.report-visuals,.report-chart-layout')){Array.from(node.children).forEach(visit);return;}
+          if(node.matches('.report-chart-row,.report-chart-wide,.investment-group,.adjustment-register,.investment-table,.r-kpis,.r-cover,.investment-behavior')){emit([node]);return;}
+          if(node.matches('.r-visual-note')){pending.push(node);return;}
+          if(node.tagName==='DIV'&&node.querySelector(':scope > h3')&&node.querySelector(':scope > .investment-table')){emit([node]);return;}
+          emit([node]);
+        };
+        Array.from(source.children).forEach(visit);
+        if(pending.length)emit([]);
+        batches.forEach(nodes=>append(unit(nodes)));
+        Array.from(host.children).filter(p=>!p.childElementCount).forEach(p=>p.remove());
+        if(!host.children.length)throw Error('No print pages');
+        // Ensure the prepared document contains every original table body row and chart.
+        const countRows=root=>Array.from(root.querySelectorAll('table tbody')).reduce((n,b)=>n+b.rows.length,0);
+        if(countRows(source)!==countRows(host)||source.querySelectorAll('svg').length!==host.querySelectorAll('svg').length||source.querySelectorAll('.allocation-line').length!==host.querySelectorAll('.allocation-line').length)throw Error('Print content completeness check failed');
+        win.addEventListener('afterprint',()=>{if(frame.isConnected)frame.remove();if(this.printFrame===frame)this.printFrame=null;},{once:true});
+        win.focus();win.print();
+      }catch(error){
+        frame.remove();this.printFrame=null;
+        this.setState({notice:'The paginated print layout could not be prepared. Using the standard landscape report.'});
+        window.print();
+      }
+    }
     persist() {
         const at=new Date().toLocaleString(), data=this.state.data;
         let localOK=false;
@@ -779,7 +867,7 @@ this.report = (c, months) => {
                     React.createElement("button", { onClick: this.redo, disabled: !this.state.future.length }, "Redo"),
                     React.createElement("button", { onClick: this.resetAll }, "Reset all"),
                     React.createElement("button", { onClick: () => { if (this.calc.valid)
-                            window.print(); } }, "Print / PDF"),
+                            this.printReport(); } }, "Print / PDF"),
                     React.createElement("button", { onClick: () => this.setState({ presentation: !this.state.presentation }) }, this.state.presentation ? 'Exit presentation' : 'Presentation'))),
             React.createElement("div", { className: "financial-dock" }, React.createElement("section", { className: "metrics" }, metrics.map(([label, n, explanation], i) => React.createElement("div", { className: i === 1 ? 'featured' : '', key: label },
                 React.createElement("small", {className:"metric-label"}, label, this.info(label, explanation)),
@@ -1004,7 +1092,7 @@ this.report = (c, months) => {
                         React.createElement("div", null,
                             React.createElement("small", null, "MANAGEMENT REPORT"),
                             React.createElement("h2", null, "Management report")),
-                        React.createElement("div", {className:"actions"},React.createElement("span", { className: "pill" }, c.valid ? 'Reconciled' : 'Invalid'),React.createElement("button",{className:"primary",disabled:!c.valid,onClick:()=>window.print()},"Print / PDF"))),
+                        React.createElement("div", {className:"actions"},React.createElement("span", { className: "pill" }, c.valid ? 'Reconciled' : 'Invalid'),React.createElement("button",{className:"primary",disabled:!c.valid,onClick:()=>this.printReport()},"Print / PDF"))),
                     this.report(c, allMonths))),
             React.createElement("div", { className: "printonly" }, this.report(c, allMonths)),
             React.createElement("footer", null, "ACHALA | PRIVATE & CONFIDENTIAL"));
