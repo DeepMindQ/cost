@@ -310,19 +310,25 @@ function download(name, content, type) { const u = URL.createObjectURL(new Blob(
 class Studio extends React.Component {
     constructor() {
         super(...arguments);
-        this.state = { data: F.clone(initial), tab: 'Executive cockpit', category: 'All', query: '', modified: false, expanded: '', mode: 'Manual', strategy: 'balanced', sort: 'Original order', dirty: false, preview: null, notice: '', history: [], future: [], compare: [], recovery: 'Not saved', presentation: false, filter: 'All decisions', sensitivity: 10 };
+        this.state = { data: F.clone(initial), tab: 'Executive cockpit', category: 'All', query: '', modified: false, expanded: '', mode: 'Manual', strategy: 'balanced', sort: 'Original order', dirty: false, preview: null, notice: '', history: [], future: [], compare: [], recovery: 'Automatic local saving enabled', presentation: false, filter: 'All decisions', sensitivity: 10 };
         this.db = null;
-        this.recover = () => { try {
-            const q = indexedDB.open('AchalaV9Executive', 1);
-            q.onupgradeneeded = () => q.result.createObjectStore('state');
-            q.onerror = () => this.setState({ recovery: 'Recovery unavailable' });
-            q.onsuccess = () => { this.db = q.result; if (valid(EMBEDDED))
-                return; const r = this.db.transaction('state').objectStore('state').get('working'); r.onsuccess = () => { var _a; if (!this.state.dirty && valid((_a = r.result) === null || _a === void 0 ? void 0 : _a.data) && confirm('Restore the previously autosaved discussion?'))
-                this.setState({ data: r.result.data, dirty: true, recovery: r.result.at }); }; };
-        }
-        catch {
-            this.setState({ recovery: 'Recovery unavailable' });
-        } };
+        this.recover = () => {
+            let restored=false;
+            if(!valid(EMBEDDED)){try{const saved=JSON.parse(localStorage.getItem('AchalaV9Working')||'null');if(saved&&valid(saved.data)){restored=true;this.setState({data:saved.data,dirty:false,recovery:'Saved locally · '+saved.at});}}catch{}}
+            try {
+                const q=indexedDB.open('AchalaV9Executive',1);
+                q.onupgradeneeded=()=>q.result.createObjectStore('state');
+                q.onerror=()=>{if(!restored)this.setState({recovery:'Automatic local saving enabled'});};
+                q.onsuccess=()=>{this.db=q.result;if(valid(EMBEDDED)||restored||this.state.dirty||this.state.history.length)return;const request=this.db.transaction('state').objectStore('state').get('working');request.onsuccess=()=>{if(!this.state.dirty&&!this.state.history.length&&request.result&&valid(request.result.data))this.setState({data:request.result.data,dirty:false,recovery:'Saved locally · '+request.result.at});};};
+            }catch{}
+        };
+        this.resetAll = () => {
+            const old=this.state.data;
+            const data=F.clone(old);
+            data.scenario=F.initial(ITEMS);
+            data.audit.push({at:new Date().toISOString(),action:'Reset all working allocations and decisions',change:F.calculate(ITEMS,old.scenario).total-F.calculate(ITEMS,data.scenario).total});
+            this.setState({data,history:[...this.state.history,old].slice(-100),future:[],dirty:true,preview:null,notice:'All working allocations restored to the submitted baseline. Saved scenarios retained; Undo is available.',category:'All',query:'',filter:'All decisions',modified:false,expanded:''});
+        };
         this.money = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n / 100 * this.s.rates[this.s.currency]);
         this.amount = (n) => this.s.currency + ' ' + this.money(n);
         this.parse = (n) => n.trim() === '' ? NaN : F.cents(Number(n) / this.s.rates[this.s.currency]);
@@ -454,21 +460,16 @@ this.report = (c, months) => {
  );
 };
     }
-    componentDidUpdate(_p, previous) { if (previous.data === this.state.data || !this.db)
-        return; try {
-        const at = new Date().toLocaleString();
-        const tx = this.db.transaction('state', 'readwrite');
-        tx.objectStore('state').put({ data: this.state.data, at }, 'working');
-        tx.oncomplete = () => this.setState({ recovery: at });
-        tx.onerror = () => this.setState({ recovery: 'Recovery failed; save HTML' });
+    persist() {
+        const at=new Date().toLocaleString(), data=this.state.data;
+        let localOK=false;
+        try { localStorage.setItem('AchalaV9Working',JSON.stringify({data,at}));localOK=true; } catch {}
+        if(localOK)this.setState({recovery:'Saved locally · '+at,dirty:false});
+        if(!this.db){if(!localOK)this.setState({recovery:'Local saving unavailable',dirty:true});return;}
+        try {const tx=this.db.transaction('state','readwrite');tx.objectStore('state').put({data,at},'working');tx.oncomplete=()=>{if(this.state.data===data)this.setState({recovery:'Saved locally · '+at,dirty:false});};tx.onerror=()=>{if(!localOK&&this.state.data===data)this.setState({recovery:'Local saving failed',dirty:true});};}catch{if(!localOK)this.setState({recovery:'Local saving failed',dirty:true});}
     }
-    catch {
-        this.setState({ recovery: 'Recovery unavailable' });
-    } }
-    componentDidMount() { this.recover(); window.addEventListener('beforeunload', e => { if (this.state.dirty) {
-        e.preventDefault();
-        e.returnValue = '';
-    } }); }
+    componentDidUpdate(_p,previous){if(previous.data!==this.state.data)this.persist();}
+    componentDidMount(){this.recover();}
     get s() { return this.state.data.scenario; }
     get calc() { return F.calculate(ITEMS, this.s); }
 
@@ -604,7 +605,7 @@ this.report = (c, months) => {
                     React.createElement("select", { "aria-label": "Currency", value: s.currency, onChange: (e) => this.commit('Currency changed', x => x.scenario.currency = e.target.value) }, ['AED', 'USD', 'EUR'].map(v => React.createElement("option", { key: v }, v))),
                     React.createElement("button", { onClick: this.undo, disabled: !this.state.history.length }, "Undo"),
                     React.createElement("button", { onClick: this.redo, disabled: !this.state.future.length }, "Redo"),
-                    React.createElement("button", { className: "primary", onClick: this.save }, "Save HTML"),
+                    React.createElement("button", { onClick: this.resetAll }, "Reset all"),
                     React.createElement("button", { onClick: () => { if (this.calc.valid)
                             window.print(); } }, "Print / PDF"),
                     React.createElement("button", { onClick: () => this.setState({ presentation: !this.state.presentation }) }, this.state.presentation ? 'Exit presentation' : 'Presentation'))),
@@ -619,8 +620,6 @@ this.report = (c, months) => {
                 React.createElement("span", null,
                     s.name,
                     " \u00B7 ",
-                    this.state.dirty ? 'Unsaved changes' : 'Saved / original state',
-                    " \u00B7 Recovery: ",
                     this.state.recovery))),
             this.state.info && React.createElement('div',{className:'info-shade',onClick:()=>this.setState({info:null}),onKeyDown:e=>{if(e.key==='Escape')this.setState({info:null});}},React.createElement('section',{className:'info-dialog',role:'dialog','aria-modal':'true','aria-label':this.state.info.title,onClick:e=>e.stopPropagation()},React.createElement('small',null,'FINANCIAL CALCULATION'),React.createElement('h2',null,this.state.info.title),React.createElement('p',null,this.state.info.body),React.createElement('div',{className:'info-close'},React.createElement('button',{className:'primary',autoFocus:true,onClick:()=>this.setState({info:null})},'Close')))),
             this.state.notice && React.createElement("div", { role: "status", className: "notice" }, this.state.notice),
@@ -631,8 +630,7 @@ this.report = (c, months) => {
                         React.createElement("div", null,
                             React.createElement("small", null, "LIVE WORKSPACE"),
                             React.createElement("h2", null, "Expenditure simulation")),
-                        React.createElement("button", { onClick: () => { if (confirm('Restore original allocations and decisions?'))
-                                this.commit('Reset baseline', x => x.scenario = F.initial(ITEMS)); } }, "Reset baseline")),
+                        React.createElement("small", null, "Changes saved automatically")),
                     React.createElement("div", { className: "modes" }, ['Manual', 'Target', 'Constraints', 'Direct provisioning'].map(m => React.createElement("button", { key: m, className: m === this.state.mode ? 'active' : '', onClick: () => this.setState({ mode: m, preview: null }) }, m))),
                     React.createElement("section", { className: "panel mode" },
                         React.createElement("div", null,
@@ -870,7 +868,7 @@ this.report = (c, months) => {
                             React.createElement("label", null,
                                 "EUR per AED",
                                 React.createElement("input", { type: "number", step: "any", key: 'eur' + s.rates.EUR, defaultValue: s.rates.EUR, onBlur: (e) => this.commit('EUR rate updated', x => x.scenario.rates.EUR = Number(e.target.value)) }))),
-                        React.createElement("p", null, "Offline reference rates initially dated 2 December 2026. Use portable HTML or JSON for durable storage.")),
+                        React.createElement("p", null, "Changes are saved automatically in this browser. Export portable HTML or JSON for sharing or backup. Offline reference rates initially dated 2 December 2026.")),
                     this.report(c, allMonths))),
             React.createElement("div", { className: "printonly" }, this.report(c, allMonths)),
             React.createElement("footer", null, "Achala \u00B7 Financial planning model \u00B7 No actual expenditure recognition implied \u00B7 V9.5 engineering build"));
