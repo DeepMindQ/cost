@@ -559,7 +559,7 @@ this.report = (c, months) => {
         const ruler=doc.createElement('div');ruler.style.cssText='position:absolute;visibility:hidden;height:181mm;width:1px';doc.body.appendChild(ruler);
         const limit=ruler.getBoundingClientRect().height;ruler.remove();
         if(!Number.isFinite(limit)||limit<500)throw Error('Print page measurement failed');
-        const clone=node=>doc.importNode(node,true);
+        const clone=node=>{const copy=doc.importNode(node,true);if(copy.classList)copy.classList.remove('r-newpage');if(copy.querySelectorAll)copy.querySelectorAll('.r-newpage').forEach(n=>n.classList.remove('r-newpage'));return copy;};
         const unit=nodes=>{const el=doc.createElement('div');el.className='print-unit';nodes.forEach(n=>el.appendChild(clone(n)));return el;};
         let page=null;
         const nextPage=()=>{page=doc.createElement('div');page.className='print-page';host.appendChild(page);return page;};
@@ -585,8 +585,7 @@ this.report = (c, months) => {
             for(let j=start+1;j<=rows.length;j++){
               const candidate=chunk(start,j);
               if(!fits(candidate))break;
-              if(best)best.remove();
-              // The previous accepted chunk must not count towards the next candidate.
+              // Measure each candidate independently, not together with the previous chunk.
               best=candidate;end=j;best.remove();
             }
             if(best&&end>start){
@@ -616,7 +615,7 @@ this.report = (c, months) => {
         if(!host.children.length)throw Error('No print pages');
         // Ensure the prepared document contains every original table body row and chart.
         const countRows=root=>Array.from(root.querySelectorAll('table tbody')).reduce((n,b)=>n+b.rows.length,0);
-        if(countRows(source)!==countRows(host)||source.querySelectorAll('svg').length!==host.querySelectorAll('svg').length||source.querySelectorAll('.allocation-line').length!==host.querySelectorAll('.allocation-line').length)throw Error('Print content completeness check failed');
+        if(countRows(source)!==countRows(host)||source.querySelectorAll('svg').length!==host.querySelectorAll('svg').length||source.querySelectorAll('.allocation-line').length!==host.querySelectorAll('.allocation-line').length||source.querySelectorAll('table tfoot tr').length!==host.querySelectorAll('table tfoot tr').length)throw Error('Print content completeness check failed');
         win.addEventListener('afterprint',()=>{if(frame.isConnected)frame.remove();if(this.printFrame===frame)this.printFrame=null;},{once:true});
         win.focus();win.print();
       }catch(error){
