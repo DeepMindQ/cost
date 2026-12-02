@@ -450,7 +450,7 @@ class Studio extends React.Component {
             const data=F.clone(old);
             data.scenario=F.initial(ITEMS);
             data.audit.push({at:new Date().toISOString(),action:'Reset all working allocations and decisions',change:F.calculate(ITEMS,old.scenario).total-F.calculate(ITEMS,data.scenario).total});
-            this.setState({data,history:[...this.state.history,old].slice(-100),future:[],dirty:true,preview:null,notice:'All working allocations restored to the revised V9.7 baseline. Saved scenarios retained; Undo is available.',category:'All',query:'',filter:'All decisions',modified:false,expanded:''});
+            this.setState({data,history:[...this.state.history,old].slice(-100),future:[],dirty:true,preview:null,notice:'',category:'All',query:'',filter:'All decisions',modified:false,expanded:''});
         };
         this.money = (n) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(n / 100 * this.s.rates[this.s.currency]);
         this.amount = (n) => this.s.currency + ' ' + this.money(n);
