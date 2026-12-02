@@ -9,7 +9,8 @@ header{border-top:4px solid var(--red);padding:13px 24px}header h1{font-size:19p
 /* V9.3 report edition */
 .report-visuals{margin:22px 0}.report-visuals>.cockpit{gap:12px}.report-visuals .panel{padding:14px}.report-visuals .c-cat{cursor:default}.report-visuals .c-tree button{cursor:default}.report-visuals .c-heat button{cursor:default}.report-visuals .c-tree{min-height:0}.report-visuals .c-title h3{font-size:15px}.report-visuals .c-hero,.report-visuals .c-step,.report-visuals .c-filter{display:none}.r-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.r-kpis>div{padding:13px;border:1px solid #e2e5ea;border-top:3px solid #b80d19;border-radius:4px;background:#fff}.r-kpis strong{display:block;font-size:19px;margin:5px 0}.r-cover{border-bottom:3px solid #b80d19;padding-bottom:12px;margin-bottom:16px}.r-cover h2{font-size:27px}.r-section{border-bottom:1px solid #d9dce2;padding-bottom:7px;color:#24262c;letter-spacing:.15px}.r-visual-note{font-size:11px;color:#626a75}.r-payer{display:flex;gap:12px;align-items:center}.r-payer .track{flex:1;height:18px;display:flex;overflow:hidden}.r-payer .track i{height:100%;display:block}.r-payer-label{width:66px;font-size:11px}.r-payer-value{min-width:90px;text-align:right;font-size:11px}.report-visuals .c-insights{margin:0}.report-visuals .c-heat td:first-child{white-space:normal}.report-visuals .c-heat button{font-size:10px}.report-visuals .c-tree button{min-height:40px!important}.r-audit{overflow-wrap:anywhere}
 @media print{@page{size:A4 landscape;margin:12mm}*{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important} .printonly{display:block!important}.printonly .report{display:block!important;padding:0!important;margin:0!important}.printonly .report-visuals .cockpit{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:8mm}.printonly .report-visuals .c-6{grid-column:span 6}.printonly .report-visuals .c-12{grid-column:1/-1}.printonly .report-visuals .panel{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #d9dce2;padding:10px;margin:0}.printonly .report-visuals .c-svg{max-height:175px}.printonly .report-visuals .c-ring svg{max-height:175px}.printonly .report-visuals .c-ring{grid-template-columns:42% 58%}.printonly .report-visuals .c-insights{grid-template-columns:repeat(3,minmax(0,1fr));break-inside:avoid}.printonly .report-visuals .c-heat{overflow:visible}.printonly .report-visuals .c-tree button{font-size:10px;min-width:80px}.printonly .report-visuals .c-heat button{padding:5px 3px}.printonly .report-visuals .c-cat{padding:4px;font-size:10px}.printonly .report-visuals .c-tree{min-height:0}.printonly .report-visuals .c-legend{font-size:10px}.printonly .report-visuals .c-title h3{font-size:13px}.printonly .report-visuals .c-title small{font-size:10px}.printonly .r-kpis{break-inside:avoid}.printonly .r-section{break-after:avoid}.printonly .r-newpage{break-before:page}.printonly .r-cover{break-inside:avoid}.printonly .report td{white-space:normal!important}.printonly .report table{width:100%;table-layout:auto}.printonly .report img{max-width:120px}.printonly .r-audit{break-inside:avoid}}
-</style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
+/* Pinned financial command bar and explanations */
+.financial-dock{position:sticky;top:0;z-index:20;background:white;box-shadow:0 5px 15px #20242c12}.financial-dock .metrics,.financial-dock nav,.presentation .financial-dock .metrics{position:static;top:auto}.financial-dock nav{flex-wrap:wrap;gap:2px 5px}.financial-dock nav span{white-space:normal;padding:5px 8px}.presentation header{position:static}.financial-dock .metrics strong.negative{color:#b80d19}.metric-label{display:flex;align-items:center;gap:6px}.info-trigger{display:inline-flex;align-items:center;justify-content:center;font:bold 11px Arial,sans-serif;width:17px;height:17px;border-radius:50%;border:1px solid currentColor;color:#727986;background:transparent;padding:0;margin:0 3px;vertical-align:middle;flex-shrink:0;cursor:pointer}.featured .info-trigger{color:white}.info-trigger:hover{background:#fcebed;color:#b80d19}.info-shade{position:fixed;inset:0;z-index:100;background:#13192380;display:flex;align-items:center;justify-content:center;padding:18px}.info-dialog{width:min(620px,100%);max-height:85vh;overflow:auto;background:white;border-radius:10px;box-shadow:0 18px 60px #0004;padding:25px;border-top:5px solid #b80d19}.info-dialog h2{font-size:22px;margin:0 0 14px}.info-dialog p{white-space:pre-line;line-height:1.65;color:#343942}.info-dialog .info-close{display:flex;justify-content:flex-end}.info-dialog small{letter-spacing:1px;margin-bottom:8px}.workspace aside{top:155px}@media(max-width:650px){.financial-dock .metrics{grid-template-columns:repeat(5,minmax(100px,1fr));overflow-x:auto}.financial-dock .metrics>div{padding:8px}.financial-dock .metrics strong{font-size:14px}.financial-dock nav{flex-wrap:nowrap;overflow-x:auto}.financial-dock nav span{min-width:160px}.financial-dock nav button{padding:10px 8px}}@media print{.financial-dock,.info-shade,.info-trigger{display:none!important}}</style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
 
@@ -358,7 +359,7 @@ class Studio extends React.Component {
                     React.createElement("button", { className: "link", onClick: () => this.setState({ expanded: this.state.expanded === l.item.id ? '' : l.item.id }) },
                         this.state.expanded === l.item.id ? '−' : '+',
                         " "),
-                    React.createElement("strong", null, l.item.name),
+                    React.createElement("strong", null, l.item.name), this.info(l.item.name,this.itemExplanation(l)),
                     React.createElement("small", null,
                         l.item.periodCount === 1 ? 'One-time' : l.item.periodCount + ' periods',
                         " \u00B7 ",
@@ -471,6 +472,15 @@ this.report = (c, months) => {
     get s() { return this.state.data.scenario; }
     get calc() { return F.calculate(ITEMS, this.s); }
 
+
+    info(title,body) {
+        return React.createElement('button',{type:'button',className:'info-trigger',title:'Explain '+title,'aria-label':'Explain '+title,onClick:()=>this.setState({info:{title,body}})},'i');
+    }
+    itemExplanation(l) {
+        const a=this.amount,b=l.item,unit=F.cents(b.unitAED),type=b.classification==='deposit'?'Recoverable deposit: not planned operating expenditure.':b.classification==='reserve'?'Approval-only reserve: not scheduled cash or planned expenditure.':'Planned expenditure provision.';
+        const months=l.row.entries.map((e,j)=>{const service=b.category===CATS[1]?'2027-'+String(j+1).padStart(2,'0'):b.paymentMonths[j];return (service||'Approval only')+': '+a(e.amount)+(e.month&&e.month!==service?' (payment '+e.month+')':'');}).join('\n');
+        return 'Original submitted allocation: '+a(unit)+' × '+b.periodCount+' = '+a(l.base)+'\nWorking allocation: sum of current monthly or one-time amounts = '+a(l.total)+'\nFunding reduction: '+a(l.base)+' − '+a(l.total)+' = '+a(l.saving)+'\n'+type+'\nDecision: '+l.row.status+'\n'+(l.row.note?'Notes: '+l.row.note+'\n':'')+'\nWorking allocation details:\n'+months+'\n\nSource: original submitted allocation. This explains the financial calculation, not independent supplier price validation.';
+    }
     cockpit(c,s,d,allMonths,reportMode=false) {
         const h=React.createElement, colors=['#ac1020','#c54b56','#535c6b','#858d9a','#31343d','#bfa5aa'];
         const cat=reportMode?'All':this.state.category, selected=cat==='All'?c.lines:c.lines.filter(l=>l.item.category===cat);
@@ -491,7 +501,7 @@ this.report = (c, months) => {
         let run=c.base;const wf=movements.map(([label,n],i)=>{const prev=run; if(i>0&&i<5)run+=n;return {label,n,lo:i===0||i===5?0:Math.min(prev,run),hi:i===0||i===5?n:Math.max(prev,run)};});const wm=Math.max(1,...wf.map(x=>x.hi));
         const waterfall=h('svg',{viewBox:'0 0 620 225',className:'c-svg',role:'img','aria-label':'Funding waterfall'},[0,.5,1].map(t=>h('g',{key:t},h('line',{x1:45,x2:610,y1:182-t*140,y2:182-t*140,stroke:'#e7e9ee'}),h('text',{x:40,y:186-t*140,textAnchor:'end',fontSize:9,fill:'#68707a'},money(wm*t)))),wf.map((x,i)=>{let px=65+i*91;return h('g',{key:x.label},h('rect',{x:px,y:182-x.hi/wm*140,width:55,height:(x.hi-x.lo)/wm*140,rx:2,fill:i===0?'#545c69':i===5?'#b80d19':x.n<0?'#18825e':'#b80d19'},h('title',null,x.label+': '+amount(x.n))),h('text',{x:px+27.5,y:Math.max(12,174-x.hi/wm*140),textAnchor:'middle',fontSize:10,fontWeight:600,fill:'#353b44'},money(x.n)),h('text',{x:px+27.5,y:202,textAnchor:'middle',fontSize:10,fill:'#555e69'},x.label));}));
         const quick=selected.slice().sort((a,b)=>b.total-a.total).slice(0,5);
-        const quickRows=quick.map(l=>{const k=ITEMS.indexOf(l.item),locked=F.protectedRow(l.row),mixed=new Set(l.row.entries.map(e=>e.amount)).size>1,avg=Math.round(l.total/l.row.entries.length);return h('div',{className:'c-mini',key:l.item.id},h('div',null,h('button',{className:'link',style:{fontSize:13,padding:0,textAlign:'left'},onClick:()=>open(l)},l.item.name+' ›'),h('small',null,l.item.periodCount+' period(s) · '+amount(l.total)+(locked?' · Protected':''))),h('div',{className:'c-edit'},this.input(avg,v=>this.change(k,this.parse(v)),locked,l.item.id+'quick'),h('input',{type:'range','aria-label':'Quick adjust '+l.item.name,min:l.row.min===null?0:l.row.min,max:l.row.max===null?Math.max(avg,F.cents(l.item.unitAED)*2,10000):l.row.max,step:Math.max(1,Math.min(1000,Math.round(F.cents(l.item.unitAED)/100))),value:avg,disabled:locked||mixed,onChange:e=>this.change(k,Number(e.target.value))})),h('b',{className:l.saving>=0?'good':'bad',style:{minWidth:65,textAlign:'right'}},money(l.saving)));});
+        const quickRows=quick.map(l=>{const k=ITEMS.indexOf(l.item),locked=F.protectedRow(l.row),mixed=new Set(l.row.entries.map(e=>e.amount)).size>1,avg=Math.round(l.total/l.row.entries.length);return h('div',{className:'c-mini',key:l.item.id},h('div',null,h('button',{className:'link',style:{fontSize:13,padding:0,textAlign:'left'},onClick:()=>open(l)},l.item.name+' ›'),this.info(l.item.name,this.itemExplanation(l)),h('small',null,l.item.periodCount+' period(s) · '+amount(l.total)+(locked?' · Protected':''))),h('div',{className:'c-edit'},this.input(avg,v=>this.change(k,this.parse(v)),locked,l.item.id+'quick'),h('input',{type:'range','aria-label':'Quick adjust '+l.item.name,min:l.row.min===null?0:l.row.min,max:l.row.max===null?Math.max(avg,F.cents(l.item.unitAED)*2,10000):l.row.max,step:Math.max(1,Math.min(1000,Math.round(F.cents(l.item.unitAED)/100))),value:avg,disabled:locked||mixed,onChange:e=>this.change(k,Number(e.target.value))})),h('b',{className:l.saving>=0?'good':'bad',style:{minWidth:65,textAlign:'right'}},money(l.saving)));});
         const tree=selected.slice().sort((a,b)=>b.total-a.total);const treeMax=Math.max(1,...tree.map(l=>l.total));
         const treemap=h('div',{className:'c-tree'},tree.map(l=>h('button',{key:l.item.id,onClick:()=>open(l),title:l.item.name+' · '+amount(l.total),style:{flexGrow:Math.max(.12,l.total/treeMax*8),background:colors[CATS.indexOf(l.item.category)],minHeight:Math.max(48,Math.min(125,48+l.total/treeMax*77))}},l.item.name,h('small',null,amount(l.total)))));
         const sensitivity=selected.map(l=>({l,n:Math.min(capacity(l.row),Math.round(l.total*this.state.sensitivity/100))})).sort((a,b)=>b.n-a.n),sensMax=Math.max(1,...sensitivity.map(x=>x.n));
@@ -565,7 +575,14 @@ this.report = (c, months) => {
         if (this.state.sort === 'Largest allocation')
             rows.sort((a, b) => b.total - a.total);
         const opt = F.optimize(ITEMS, s, this.state.strategy);
-        const metrics = [['Submitted funding', c.base], ['Working funding', c.total], ['Funding reduction', c.saving], ['Planned cost reduction', c.costSaving], ['Agreed funding movement', c.approved]];
+        const a=this.amount;
+        const metrics = [
+          ['Submitted funding',c.base,'Original approved-for-discussion funding baseline. Sum of all 38 submitted allocations, including planned cost '+a(c.baseCost)+', recoverable deposit '+a(c.baseDeposit)+' and approval-only reserve '+a(c.baseReserve)+'.'],
+          ['Working funding',c.total,'Current funding ceiling = planned cost '+a(c.cost)+' + recoverable deposit '+a(c.deposit)+' + approval-only reserve '+a(c.reserve)+'. Scheduled cash = '+a(c.scheduled)+'.'],
+          ['Funding reduction',c.saving,'Submitted funding − working funding = '+a(c.base)+' − '+a(c.total)+' = '+a(c.saving)+'. Percentage = reduction ÷ submitted funding × 100. A negative result means funding has increased, not decreased.'],
+          ['Planned cost reduction',c.costSaving,'Original planned cost '+a(c.baseCost)+' − current planned cost '+a(c.cost)+' = '+a(c.costSaving)+'. Gross reductions '+a(c.gross)+' minus additions '+a(c.adds)+'. Excludes deposits and reserves; payer transfers are not savings.'],
+          ['Agreed funding movement',c.approved,'Sum of submitted minus working allocations for items marked Agreed. '+c.lines.filter(l=>l.row.status==='Agreed').length+' of '+ITEMS.length+' items marked Agreed. This is an agreed funding movement, not necessarily realized savings.']
+        ];
         return React.createElement("div", { className: this.state.presentation ? 'presentation' : '' },
             React.createElement("header", null,
                 React.createElement("img", { src: LOGO }),
@@ -582,9 +599,9 @@ this.report = (c, months) => {
                     React.createElement("button", { onClick: () => { if (this.calc.valid)
                             window.print(); } }, "Print / PDF"),
                     React.createElement("button", { onClick: () => this.setState({ presentation: !this.state.presentation }) }, this.state.presentation ? 'Exit presentation' : 'Presentation'))),
-            React.createElement("section", { className: "metrics" }, metrics.map(([label, n], i) => React.createElement("div", { className: i === 1 ? 'featured' : '', key: label },
-                React.createElement("small", null, label),
-                React.createElement("strong", null, this.amount(Number(n))),
+            React.createElement("div", { className: "financial-dock" }, React.createElement("section", { className: "metrics" }, metrics.map(([label, n, explanation], i) => React.createElement("div", { className: i === 1 ? 'featured' : '', key: label },
+                React.createElement("small", {className:"metric-label"}, label, this.info(label, explanation)),
+                React.createElement("strong", {className:n<0?"negative":""}, this.amount(Number(n))),
                 i === 2 && React.createElement("small", null,
                     (c.saving / c.base * 100).toFixed(2),
                     "% of ceiling")))),
@@ -595,7 +612,8 @@ this.report = (c, months) => {
                     " \u00B7 ",
                     this.state.dirty ? 'Unsaved changes' : 'Saved / original state',
                     " \u00B7 Recovery: ",
-                    this.state.recovery)),
+                    this.state.recovery))),
+            this.state.info && React.createElement('div',{className:'info-shade',onClick:()=>this.setState({info:null}),onKeyDown:e=>{if(e.key==='Escape')this.setState({info:null});}},React.createElement('section',{className:'info-dialog',role:'dialog','aria-modal':'true','aria-label':this.state.info.title,onClick:e=>e.stopPropagation()},React.createElement('small',null,'FINANCIAL CALCULATION'),React.createElement('h2',null,this.state.info.title),React.createElement('p',null,this.state.info.body),React.createElement('div',{className:'info-close'},React.createElement('button',{className:'primary',autoFocus:true,onClick:()=>this.setState({info:null})},'Close')))),
             this.state.notice && React.createElement("div", { role: "status", className: "notice" }, this.state.notice),
             React.createElement("main", null,
                 this.state.tab === "Executive cockpit" && this.cockpit(c,s,d,allMonths),
