@@ -218,6 +218,16 @@ footer{color:#68727d;letter-spacing:.7px;font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Monthly funding: category-level reconciliation below each figure. */
+.monthly-breakdown .monthly-value-total{display:block;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.3}
+.monthly-breakdown .monthly-value-breakup{display:grid;gap:4px;border-top:1px solid #e2e6eb;margin-top:7px;padding-top:7px}
+.monthly-breakdown .monthly-breakup-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:7px;font-weight:400;font-size:11px;line-height:1.35}
+.monthly-breakdown .monthly-breakup-label{text-align:left;color:#59636e;white-space:normal;overflow-wrap:anywhere}
+.monthly-breakdown .monthly-breakup-amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#374151}
+.monthly-breakdown td{vertical-align:top!important;white-space:normal!important}
+@media screen{.monthly-breakdown table{min-width:1320px;table-layout:fixed}.monthly-breakdown th:first-child{width:100px}.monthly-breakdown td:first-child{font-weight:650}.monthly-breakdown .monthly-value-total{font-size:15px}.monthly-breakdown .finance-total .monthly-value-breakup{border-top-color:#c3ccd5}}
+@media print{.monthly-breakdown table{min-width:0!important;table-layout:fixed!important}.monthly-breakdown th:first-child{width:9%}.monthly-breakdown .monthly-breakup-line{display:block;font-size:7.5px;line-height:1.2}.monthly-breakdown .monthly-breakup-label,.monthly-breakdown .monthly-breakup-amount{display:block;text-align:right}.monthly-breakdown .monthly-value-breakup{gap:3px;margin-top:3px;padding-top:3px}.monthly-breakdown .monthly-value-total{font-size:9px}}
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
@@ -1028,9 +1038,40 @@ this.report = (c, months) => {
       const h=titleElement;return h('div',{className:'investment-table unified-finance '+cls},h('table',null,h('thead',null,h('tr',null,...headers.map((v,j)=>h('th',{key:j,style:{textAlign:j?'right':'left'}},v)))),h('tbody',null,...rows.map((r,i)=>h('tr',{key:i,className:i===rows.length-1&&String(r[0]).startsWith('TOTAL')?'finance-total':''},...r.map((v,j)=>h('td',{key:j,style:{textAlign:j?'right':'left'}},v)))))));
     }
     monthlyFinance(c){
-      const v=this.financeView(c),m=this.money,months=Array.from(new Set([...MONTHS,...Object.keys(v.months),...Object.keys(c.originalMonths)])).sort();
-      const row=(name,z,base)=>[name,m(base),m(z.fixed),m(z.provisional),m(z.amount),m(z.company),m(z.consultant),m(z.approved)];
-      return this.financeTable(['Payment Month','Baseline','Fixed','Provisional','Total Ceiling','Company Paid','Consultant Paid','CGO Approved'],months.map(k=>row(k,v.months[k]||v.zero(),c.originalMonths[k]||0)).concat([row('TOTAL',v.total,c.base)]),'monthly-master');
+      const h=titleElement,v=this.financeView(c),m=this.money,months=Array.from(new Set([...MONTHS,...Object.keys(v.months),...Object.keys(c.originalMonths)])).sort();
+      const fields=['base','fixed','provisional','amount','company','consultant','approved'], buckets=new Map();
+      const labels={
+        'Legal establishment & compliance':'Legal & compliance',
+        'Travel & mobilization':'Travel & mobilization',
+        'Accommodation & utilities':'Accommodation & utilities',
+        'Business operating expenditure':'Business operations',
+        'Consultant-managed operating allowance':'Operating allowance',
+        'Sales enablement & digital infrastructure':'Sales enablement & digital',
+        'Consulting retainer including SDR':'Consulting & SDR retainer',
+        'Engagement commencement fee':'Commencement fee',
+        'Additional expenditure':'Additional expenditure'
+      };
+      const add=(month,category,values)=>{
+        for(const key of [month,'TOTAL']){
+          if(!buckets.has(key))buckets.set(key,new Map());
+          const b=buckets.get(key);
+          if(!b.has(category))b.set(category,Object.fromEntries(fields.map(f=>[f,0])));
+          for(const f of fields)b.get(category)[f]+=values[f]||0;
+        }
+      };
+      for(const l of c.lines)for(const month of l.item.paymentMonths)add(month,l.item.category,{base:F.cents(l.item.unitAED)});
+      for(const e of v.entries)add(e.month,e.category,e);
+      const cell=(month,field,total)=>{
+        const parts=Array.from(buckets.get(month)||[]).filter(([,z])=>z[field]!==0);
+        return h('div',{className:'monthly-value'},
+          h('strong',{className:'monthly-value-total'},m(total)),
+          parts.length?h('div',{className:'monthly-value-breakup'},...parts.map(([category,z])=>
+            h('div',{key:category,className:'monthly-breakup-line',title:category},
+              h('span',{className:'monthly-breakup-label'},labels[category]||category),
+              h('span',{className:'monthly-breakup-amount'},m(z[field]))))):null);
+      };
+      const row=(name,z,base)=>[name,cell(name,'base',base),...fields.slice(1).map(f=>cell(name,f,z[f]))];
+      return this.financeTable(['Payment Month','Baseline','Fixed','Provisional','Total Ceiling','Company Paid','Consultant Paid','CGO Approved'],months.map(k=>row(k,v.months[k]||v.zero(),c.originalMonths[k]||0)).concat([row('TOTAL',v.total,c.base)]),'monthly-master monthly-breakdown');
     }
     
     commitmentPosition(c){
