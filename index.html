@@ -688,6 +688,42 @@ button.info-trigger,button.component-info.info-trigger,.v10-row button.info-trig
 .allocation-actionbar .danger-action:hover{background:#fdf1f2!important;border-color:#b80d19!important}
 @media(max-width:560px){.allocation-actionbar{gap:8px}.allocation-action-left{gap:6px}.allocation-actionbar button{font-size:11px;padding:8px 10px!important;white-space:normal!important}.allocation-actionbar>.primary{min-width:68px}}
 }
+
+/* Explicit chart plot geometry: do not depend on content height or grid item stretching. */
+.skyline-column,.bridge-column{align-items:stretch!important;min-width:0}
+.skyline-well,.bridge-well{box-sizing:border-box;width:100%;min-width:0;align-self:stretch!important;position:relative;display:block!important;background:repeating-linear-gradient(to top,#e2e2e2 0 1px,transparent 1px 25%);isolation:isolate}
+.skyline-well{height:132px!important;min-height:132px!important}
+.bridge-well{height:94px!important;min-height:94px!important}
+.skyline-stack{position:absolute!important;bottom:0;left:19%;width:62%;display:flex!important;flex-direction:column;justify-content:flex-end;min-width:0}
+.skyline-stack i{display:block!important;flex:0 0 auto;min-width:0}
+.bridge-well i{display:block!important}
+.skyline-selection{display:block!important;z-index:2}
+.skyline-column>strong,.bridge-column>strong,.skyline-column>small,.bridge-column>small{align-self:end}
+.ring-graphic{display:block;min-height:0;aspect-ratio:1/1;width:100%;max-width:230px}
+.ring-graphic svg{display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1;overflow:visible}
+.finance-bars{display:grid!important;width:100%;min-width:0}
+.finance-bar-row,button.finance-bar-row{display:grid!important;width:100%;min-width:0;align-items:center}
+.finance-bar-track,.payer-share-track{display:flex!important;position:relative;width:100%;min-width:0;align-items:stretch;overflow:hidden}
+.finance-bar-track{height:12px!important;min-height:12px!important}
+.payer-share-track{height:15px!important;min-height:15px!important}
+.finance-bar-track i,.payer-share-track i{display:block!important;flex:0 0 auto;height:100%!important}
+.executive-heatmap td,.executive-heatmap th{color:#202124}
+.executive-visual-grid,.finance-chart-grid{display:grid!important;align-items:start;min-width:0}
+@media screen{
+.executive-visual-grid>.financial-chart,.finance-chart-grid>.financial-chart,.report-chart-row>.financial-chart{display:block!important;visibility:visible!important;min-width:0;min-height:0;overflow:visible!important}
+.financial-chart>.skyline-scroll,.financial-chart>.heatmap-scroll{max-width:100%;overflow-x:auto!important;overflow-y:hidden!important}
+}
+@media print{
+.skyline-column{grid-template-rows:auto 70px auto!important}
+.bridge-column{grid-template-rows:auto 50px auto!important}
+.skyline-well{height:70px!important;min-height:70px!important}
+.bridge-well{height:50px!important;min-height:50px!important}
+.ring-graphic{max-width:135px}
+.finance-bar-track{height:9px!important;min-height:9px!important}
+.payer-share-track{height:10px!important;min-height:10px!important}
+.skyline-stack i,.bridge-well i,.skyline-selection,.finance-bar-track i,.payer-share-track i,.executive-heatmap td,.ring-graphic svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
