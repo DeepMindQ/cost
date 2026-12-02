@@ -380,7 +380,7 @@ var Finance;
         const delta = b - e.amount;
         g += Math.max(0, delta);
         a += Math.max(0, -delta);
-        const share = Math.round(e.amount * e.direct / 100);
+        const share = Math.round(e.amount * e.direct / 100); // Direct provisioning only; company-paid totals include contractual transfers via financeView.
         d += share;
         if (e.month) {
             months[e.month] = (months[e.month] || 0) + e.amount;
@@ -431,7 +431,7 @@ const setMode=(r,m)=>{r.mechanism=m;if(m!=='Existing split')r.entries.forEach(e=
 const rawCalculate=F.calculate,rawValidate=F.validate,rawOptimize=F.optimize,rawInitial=F.initial;
 F.initial=items=>{const s=rawInitial(items);s.rows.forEach((r,k)=>setMode(r,items[k].paymentMechanism||'Company expense card'));s.extras=[];return s;};
 F.calculate=(_items,s)=>{const z=rawCalculate(itemList(s),s);CATS.forEach(k=>{if(!z.categories[k])z.categories[k]={base:0,total:0};});return z;};
-F.validate=(_items,s)=>{if(!s||s.extras!==undefined&&(!Array.isArray(s.extras)||s.extras.length>100||s.extras.some(i=>!i||typeof i.id!=='string'||!i.id.startsWith('new-')||typeof i.name!=='string'||!i.name.trim()||i.name.length>150||!CATS.includes(i.category)||i.unitAED!==0||!['planned-cost','deposit'].includes(i.classification)||!Number.isInteger(i.periodCount)||i.periodCount<1||i.periodCount>24||![i.paymentMonths,i.serviceMonths,i.submittedPaymentMonths].every(a=>Array.isArray(a)&&a.length===i.periodCount&&a.every(m=>typeof m==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(m)))||!PAYMENT_METHODS.includes(i.paymentMechanism))))return false;const list=itemList(s);return new Set(list.map(i=>i.id)).size===list.length&&rawValidate(list,s)&&s.rows.every(r=>(r.mechanism===undefined||PAYMENT_METHODS.includes(r.mechanism))&&(!r.description||typeof r.description==='string'&&r.description.trim()&&r.description.length<=150)&&(!r.purpose||typeof r.purpose==='string'&&r.purpose.length<=2000)&&(!r.components||Array.isArray(r.components)&&r.components.length>0&&r.components.length<=100&&r.components.every(x=>x&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=150&&Number.isSafeInteger(x.amount)&&x.amount>=0&&x.amount<=100000000000))&&(!(r.excluded||zeroProvision(r))||r.entries.every(e=>e.amount===0)));};
+F.validate=(_items,s)=>{if(!s||s.extras!==undefined&&(!Array.isArray(s.extras)||s.extras.length>100||s.extras.some(i=>!i||typeof i.id!=='string'||!i.id.startsWith('new-')||typeof i.name!=='string'||!i.name.trim()||i.name.length>150||!CATS.includes(i.category)||i.unitAED!==0||!['planned-cost','deposit'].includes(i.classification)||!Number.isInteger(i.periodCount)||i.periodCount<1||i.periodCount>24||![i.paymentMonths,i.serviceMonths,i.submittedPaymentMonths].every(a=>Array.isArray(a)&&a.length===i.periodCount&&a.every(m=>typeof m==='string'&&/^20\d\d-(0[1-9]|1[0-2])$/.test(m)))||!PAYMENT_METHODS.includes(i.paymentMechanism))))return false;const list=itemList(s);if(!Array.isArray(s.rows)||s.rows.some(r=>r?.id==='1-4'&&r.components!==undefined&&(!Array.isArray(r.components)||r.components.length!==2)))return false;return new Set(list.map(i=>i.id)).size===list.length&&rawValidate(list,s)&&s.rows.every(r=>(r.mechanism===undefined||PAYMENT_METHODS.includes(r.mechanism))&&(!r.description||typeof r.description==='string'&&r.description.trim()&&r.description.length<=150)&&(!r.purpose||typeof r.purpose==='string'&&r.purpose.length<=2000)&&(!r.components||Array.isArray(r.components)&&r.components.length>0&&r.components.length<=100&&r.components.every(x=>x&&typeof x.name==='string'&&x.name.trim()&&x.name.length<=150&&Number.isSafeInteger(x.amount)&&x.amount>=0&&x.amount<=100000000000))&&(!(r.excluded||zeroProvision(r))||r.entries.every(e=>e.amount===0)));};
 F.optimize=(_items,s,strategy)=>{const safe=F.clone(s);safe.rows.forEach(r=>{if(r.excluded||zeroProvision(r)||reviewState(r)==='CGO Approved')r.locked=true;});const result=rawOptimize(itemList(s),safe,strategy);result.proposal.rows.forEach((r,k)=>r.locked=s.rows[k].locked);return result;};
 const BASE=F.initial(ITEMS);
 const reviewStamp=r=>JSON.stringify([r.entries,r.min,r.max,r.note,r.owner,r.reference,r.priority,r.mechanism,r.description||'',r.excluded||false,r.provision||'To discuss',r.resourceModel||'Integrated team',r.fxINR||null,...(r.purpose?[r.purpose]:[]),...(r.noteEdited?[true]:[]),...(r.components?[r.components]:[])]);
@@ -585,7 +585,7 @@ class Studio extends React.Component {
         this.redo = () => { const f = this.state.future; if (!f.length)
             return; this.setState({ data: { ...F.clone(f[0]), reviewFinal:this.state.data.reviewFinal,reviewArchive:this.state.data.reviewArchive, audit: [...this.state.data.audit, { at: new Date().toISOString(), action: 'Redo', change: this.calc.total - F.calculate(ITEMS, f[0].scenario).total }] }, future: f.slice(1), history: [...this.state.history, this.state.data], dirty: true, preview: null }); };
         this.save = () => { if (!this.calc.valid)
-            return; const doc = document.documentElement.cloneNode(true); doc.querySelector('#root').innerHTML = ''; doc.querySelector('#saved-state').textContent = JSON.stringify(this.state.data).replace(/</g, '\\u003c'); download('Achala_V10_2_' + this.s.name.replace(/[^a-z0-9]+/gi, '_') + '_' + new Date().toISOString().replace(/[:.]/g, '-') + '.html', '<!doctype html>' + doc.outerHTML, 'text/html'); this.setState({ dirty: false, notice: 'Portable HTML download created.' }); };
+            return; const doc = document.documentElement.cloneNode(true); doc.querySelector('#root').innerHTML = ''; doc.querySelector('#saved-state').textContent = JSON.stringify(this.state.data).replace(/</g, '\\u003c'); download('Achala_Financial_Studio_' + this.s.name.replace(/[^a-z0-9]+/gi, '_') + '_' + new Date().toISOString().replace(/[:.]/g, '-') + '.html', '<!doctype html>' + doc.outerHTML, 'text/html'); this.setState({ dirty: false, notice: 'Portable HTML download created.' }); };
         this.input = (n, action, disabled = false, key = '') => titleElement("input", { key: key + '-' + n + '-' + this.s.currency, type: "number", min: "0", step: "any", defaultValue: Number((n / 100 * this.s.rates[this.s.currency]).toFixed(2)), disabled: disabled, onBlur: (e) => { const v = e.target.value; if (Number(v) !== Number((n / 100 * this.s.rates[this.s.currency]).toFixed(2))) {
                 action(v);
                 e.target.value = Number((n / 100 * this.s.rates[this.s.currency]).toFixed(2));
@@ -600,9 +600,9 @@ class Studio extends React.Component {
                     " \u2192 ",
                     this.money(b))),
             titleElement("div", { className: "track" },
-                titleElement("i", { style: { width: (a / max * 100) + '%' } })),
+                titleElement("i", { style: { width: (max > 0 ? a / max * 100 : 0) + '%' } })),
             titleElement("div", { className: "track live" },
-                titleElement("i", { style: { width: (b / max * 100) + '%' } })));
+                titleElement("i", { style: { width: (max > 0 ? b / max * 100 : 0) + '%' } })));
         
 this.report = (c, months) => {
  const h=titleElement,s=this.s,d=this.state.data,m=this.money,v=this.financeView(c),confirmed=!!this.state.finalReport,final=d.reviewFinal;
