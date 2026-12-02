@@ -538,6 +538,146 @@ input[type=range]{height:20px;cursor:pointer;accent-color:#b80d19}input[type=num
 @media print{.executive-visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.executive-viz{break-inside:avoid;box-shadow:none;padding:8px!important}.executive-ring{gap:8px}.ring-graphic{max-width:135px}.ring-center strong{font-size:13px}.ring-labels strong,.payer-share-labels strong{font-size:13px}.skyline-scroll,.heatmap-scroll{overflow:visible!important}.funding-skyline{min-width:0!important;grid-template-columns:repeat(auto-fit,minmax(25px,1fr))!important;gap:3px}.skyline-column{grid-template-rows:auto 70px auto}.bridge-column{grid-template-rows:auto 50px auto}.skyline-column>strong,.bridge-column>strong,.skyline-column small,.bridge-column small{font-size:7px}.executive-heatmap{min-width:0!important;width:100%;table-layout:fixed;border-spacing:1px}.executive-heatmap th,.executive-heatmap td{font-size:7px!important;padding:3px!important;overflow-wrap:anywhere}.executive-heatmap th:first-child{min-width:0;width:24%}.decision-table{min-width:0!important}.executive-team-flow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.executive-team-flow .team-lead{grid-column:1/-1}.visual-icon{width:12px;height:12px}.payer-table-scroll,.monthly-master{max-height:none!important;overflow:visible!important}.payer-table-scroll thead th,.monthly-master thead th{position:static!important}.report .r-cover{border-bottom:2px solid #b80d19;padding:8px 0}}
 @media(prefers-reduced-motion:reduce){.sticky-app-header .metrics strong{animation:none!important}}
 
+
+/* Layout stability pass: document owns vertical scrolling, tables own horizontal scrolling. */
+@media screen {
+html,body,#root,#root>div{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{overflow-x:clip}
+main,.panel,.workspace,.workspace>*,.report,.report>* , .financial-chart,.finance-overview,.executive-visual-grid,.finance-chart-grid,.report-chart-layout,.report-chart-row,.investment-groups,.payer-investment-groups,.payer-unified,.fold-body,.detail,.v10-detail,.advanced-row,.resource-option,.decision-register,.investment-purpose-register{min-width:0!important;max-width:100%;box-sizing:border-box}
+main,.panel,.workspace,.report,.fold-body,.detail,.v10-detail,.finance-overview,.financial-chart{height:auto!important;max-height:none!important;overflow:visible!important}
+h1,h2,h3,h4,p,small,label,summary,button,td,th,.note-preview,.print-remark,.component-preview,.payer-mechanism,.metric-reference,.finance-bar-name{overflow-wrap:anywhere;word-break:normal}
+h1,h2,h3,h4{line-height:1.3!important}
+p,small,label,summary{line-height:1.5}
+button,select,input,textarea,.filebutton{box-sizing:border-box;max-width:100%;min-width:0;line-height:1.4}
+button,.filebutton{white-space:normal!important;height:auto;min-height:36px;padding:8px 12px;overflow-wrap:anywhere;text-align:center}
+button:disabled{cursor:not-allowed}
+input:not([type=checkbox]):not([type=range]),select,textarea{min-height:36px;max-width:100%;min-width:0!important}
+textarea{resize:vertical;min-height:80px;width:100%}
+.actions,.component-actions,.review-actions,.modes,.toolbar,.headtools,.c-filter,.c-step,.review-progress-head,.allocation-dialog-head,.allocation-period,.component-status,.drawer-header,.sectiontitle,.recline,.barlabel{display:flex;flex-wrap:wrap!important;align-items:center;gap:10px!important;min-width:0!important;max-width:100%}
+.actions>*,.component-actions>*,.review-actions>*,.modes>*,.toolbar>*,.headtools>*,.review-progress-head>*,.allocation-dialog-head>*,.allocation-period>*,.component-status>*,.drawer-header>*,.sectiontitle>*{min-width:0;max-width:100%}
+.actions button,.component-actions button,.review-actions button,.modes button,.toolbar button,.headtools button{flex:0 1 auto;min-height:36px;padding:8px 11px!important;margin:0!important}
+.actions .filebutton{display:inline-flex;align-items:center;justify-content:center}
+.toolbar label{white-space:normal!important}
+.toolbar input:not([type=checkbox]){flex:1 1 180px;max-width:280px}
+.fields,.periods,.add-expense .fields,.review-completion .fields,.v10-detail .fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important;gap:14px!important;align-items:start}
+.fields>*,.periods>*,.fields label,.periods label{min-width:0!important;max-width:100%;white-space:normal!important}
+.fields input,.fields select,.fields textarea,.periods input,.periods select{width:100%;max-width:100%;margin-top:6px}
+.fields label,.periods label{display:block}
+.workspace{grid-template-columns:minmax(170px,215px) minmax(0,1fr);align-items:start}
+.workspace aside{position:static!important;top:auto!important;max-height:none!important;overflow:visible!important;min-width:0}
+.workspace aside button{min-width:0;max-width:100%;white-space:normal!important;text-align:left;line-height:1.45;margin:3px 0!important;padding:10px!important}
+.sticky-app-header{position:sticky;top:0;max-width:100%;z-index:60}
+.sticky-app-header header,.sticky-app-header .financial-dock{width:100%;min-width:0;max-width:1560px}
+.sticky-app-header header>div{flex-shrink:1;min-width:0}
+.sticky-app-header .headtools{justify-content:flex-end;flex:0 1 auto}
+.sticky-app-header .financial-dock .metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.sticky-app-header .metrics>div,.metric-top,.metric-label,.metric-reference,.position-grid>div{min-width:0!important;max-width:100%;white-space:normal!important}
+.sticky-app-header .metrics strong,.presentation .sticky-app-header .metrics strong{font-size:clamp(17px,2.5vw,34px)!important;line-height:1.2!important;overflow-wrap:anywhere;white-space:normal!important}
+.metric-top .visual-icon{flex:none}
+.sticky-app-header .financial-dock nav{display:flex;flex-wrap:wrap!important;gap:5px!important;overflow:visible!important}
+.sticky-app-header .financial-dock nav button{white-space:normal!important;flex:0 1 auto;min-height:36px!important}
+.sticky-app-header nav span{min-width:0!important;max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+.screen-position{width:auto!important;max-width:1488px;margin-left:clamp(14px,2.5vw,36px);margin-right:clamp(14px,2.5vw,36px)}
+@media(min-width:1560px){.screen-position{margin-left:auto;margin-right:auto;width:calc(100% - 72px)!important}}
+.position-grid,.team-summary,.team-roles,.review-counts,.review-categories,.scenario-summary,.scenario-visuals,.r-kpis,.component-kpis,.adjustment-kpis,.investment-behavior{min-width:0;max-width:100%;gap:12px!important;align-items:stretch}
+.position-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.team-summary,.scenario-summary,.r-kpis{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))!important}
+.review-categories{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+.scenario-visuals{grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr))!important}
+.position-grid>*,.team-summary>*,.team-roles>*,.review-counts>*,.review-categories>*,.scenario-summary>*,.scenario-visuals>*,.r-kpis>*,.component-kpis>*,.adjustment-kpis>*,.investment-behavior>*{min-width:0!important;max-width:100%;overflow-wrap:anywhere;white-space:normal!important}
+.position-grid strong,.team-summary strong,.scenario-summary strong,.scenario-visual strong,.r-kpis strong,.component-kpis strong,.adjustment-kpis strong{white-space:normal!important;overflow-wrap:anywhere;line-height:1.25!important}
+.review-counts .review-tile{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;min-height:65px!important;gap:4px 8px!important}
+.review-counts .review-tile small,.review-counts .review-tile strong{min-width:0;white-space:normal!important;overflow-wrap:anywhere}
+.review-categories button{grid-template-columns:minmax(0,1fr) auto;gap:6px!important;min-height:65px;white-space:normal!important}
+.review-categories button>*{min-width:0;overflow-wrap:anywhere}
+.executive-visual-grid,.finance-chart-grid,.analytics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+.report-chart-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.report-chart-row>.panel{width:auto!important;max-width:100%!important;min-width:0!important}
+.executive-ring{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ring-labels,.ring-labels>div,.ring-center,.payer-share-labels>div,.finance-bar-row>*{min-width:0;overflow-wrap:anywhere}
+.ring-center strong{font-size:clamp(12px,1.7vw,22px)}
+.finance-bar-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(65px,.65fr);gap:10px;align-items:center}
+.finance-bar-row strong{white-space:normal!important;overflow-wrap:anywhere}
+.funding-skyline{align-items:stretch}
+.skyline-column,.bridge-column{grid-template-rows:minmax(28px,auto) 132px minmax(28px,auto);align-items:end}
+.bridge-column{grid-template-rows:minmax(28px,auto) 94px minmax(24px,auto)}
+.skyline-column small,.bridge-column small{line-height:1.3;overflow-wrap:anywhere}
+.investment-table,.payer-table-scroll,.payer-grand-scroll,.monthly-master,.tablepanel,.adjustment-scroll,.calendar-scroll,.component-table-wrap,.heatmap-scroll,.skyline-scroll,.decision-register,.investment-purpose-register,.c-heat{display:block;max-width:100%!important;min-width:0!important;width:100%;height:auto!important;max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:auto;overscroll-behavior-x:contain;scrollbar-gutter:auto}
+.payer-unified{overflow:visible!important}
+.investment-table table,.tablepanel table,.adjustment-scroll table,.calendar-scroll table,.component-table-wrap table,.decision-table,.purpose-table{max-width:none!important;border-collapse:collapse}
+.payer-aligned-table{min-width:1100px!important;table-layout:fixed!important}
+.monthly-breakdown table{min-width:1440px!important;table-layout:fixed!important}
+.tablepanel>table{min-width:940px;table-layout:auto}
+.adjustment-scroll table{min-width:900px}
+.calendar-scroll table{min-width:960px}
+.component-table{min-width:720px}
+.decision-table{min-width:960px!important}
+.purpose-table{min-width:920px}
+.unified-finance:not(.monthly-master) table{min-width:520px;table-layout:auto}
+.payer-table-scroll thead th,.monthly-master thead th,.tablepanel thead th{position:static!important;top:auto!important;box-shadow:none!important}
+table td,table th{vertical-align:top;line-height:1.45;white-space:normal!important;overflow-wrap:anywhere}
+table td>*,table th>*{min-width:0;max-width:100%}
+table td input,table td select,table td button{max-width:100%;min-width:0!important}
+.payer-aligned-table .payer-number,.payer-aligned-table .payer-approval-total,.monthly-breakup-amount{white-space:nowrap!important;font-variant-numeric:tabular-nums;text-align:right!important}
+.payer-name-line{display:flex;align-items:flex-start!important;gap:8px!important;min-width:0}
+.payer-name-line .expense-name{flex:1 1 0;min-width:0!important;text-align:left;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere}
+button.info-trigger,button.component-info.info-trigger,.v10-row button.info-trigger,.payer-name-line button.component-info.info-trigger{width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;min-height:20px!important;max-height:20px!important;flex:0 0 20px!important;padding:0!important;margin:0!important;align-self:flex-start}
+.payer-category-toggle{min-height:0!important;align-items:flex-start!important;text-align:left!important;white-space:normal!important}
+.payer-category-toggle span:last-child{min-width:0;overflow-wrap:anywhere}
+.payer-aligned-table .payer-decision select,.cgo-select{width:100%!important;min-width:0!important;max-width:100%!important;font-size:12px;padding:8px 5px!important}
+.payment-architecture table:first-of-type th:nth-child(2){width:auto!important}
+.payment-architecture table th:first-child{width:35%}
+.monthly-breakup-line{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
+.note-preview{max-height:none!important;height:auto!important;overflow:visible!important}
+.info-shade,.adjustment-overlay{position:fixed;inset:0;max-width:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:contain}
+.info-shade{padding:16px!important;align-items:center}
+.info-dialog,.info-dialog.allocation-dialog{width:min(980px,100%)!important;max-width:100%!important;min-width:0!important;max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:20px!important}
+.allocation-dialog-head>div,.drawer-header>div{flex:1 1 220px;min-width:0}
+.allocation-dialog-head h2,.drawer-header h2{white-space:normal!important;overflow-wrap:anywhere}
+.allocation-dialog-head button,.drawer-header button{flex:0 0 auto}
+.component-actions{gap:8px!important}
+.component-actions button{flex:1 1 auto}
+.adjustment-drawer{width:min(1050px,100%)!important;max-width:100%!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:16px!important}
+.drawer-header{position:sticky;top:-16px;padding:12px 0!important;z-index:3}
+.info-dialog .component-table-wrap,.adjustment-drawer .adjustment-scroll{max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important}
+.chart-tooltip{overflow-wrap:anywhere;max-width:min(340px,calc(100vw - 16px))!important;max-height:50vh;overflow:hidden}
+@media(max-width:1050px){
+.workspace{grid-template-columns:minmax(0,1fr)!important}
+.workspace aside{display:flex;flex-wrap:wrap!important;gap:6px!important}
+.workspace aside button{flex:1 1 150px;min-width:0!important;width:auto!important}
+.sticky-app-header header{flex-wrap:wrap;align-items:flex-start}
+.sticky-app-header .headtools{justify-content:flex-start}
+.executive-visual-grid,.finance-chart-grid,.analytics,.report-chart-row{grid-template-columns:minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+.sticky-app-header{position:static!important}
+.sticky-app-header .financial-dock nav button{flex:1 1 135px}
+.sticky-app-header nav span{flex:1 1 100%;margin:0!important;padding:4px}
+.sticky-app-header .headtools{width:100%;gap:6px!important}
+.sticky-app-header .headtools button,.sticky-app-header .headtools select{flex:1 1 auto;min-height:34px;font-size:11px;padding:6px 8px!important}
+.review-counts,.component-kpis,.adjustment-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.position-grid{gap:6px!important}
+.sticky-app-header .financial-dock .metrics{gap:5px!important}
+.metric-top .visual-icon{display:none}
+.sticky-app-header .metrics strong,.presentation .sticky-app-header .metrics strong,.position-grid strong{font-size:clamp(14px,4.3vw,22px)!important}
+.position-grid>div{padding:9px 6px!important}
+.panel,.financial-chart,.investment-position{padding:14px!important}
+.tablepanel,.payer-unified{padding:0!important}
+.executive-team-flow{grid-template-columns:minmax(0,1fr)!important}
+.executive-team-flow .team-lead{grid-column:auto}
+.finance-bar-row{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(58px,.7fr);gap:5px}
+.info-shade{padding:8px!important}
+.info-dialog,.info-dialog.allocation-dialog{max-height:calc(100dvh - 16px)!important;padding:14px!important}
+}
+@media(max-width:390px){.executive-ring{grid-template-columns:minmax(0,1fr)}.ring-graphic{max-width:180px}.ring-center strong{font-size:19px}.review-counts .review-tile{padding:7px!important}.review-counts .review-tile .visual-icon{width:14px;height:14px}}
+}
+@media print{
+.payer-table-scroll,.payer-grand-scroll,.monthly-master,.tablepanel,.adjustment-scroll,.calendar-scroll,.component-table-wrap,.heatmap-scroll,.skyline-scroll,.decision-register,.investment-purpose-register{height:auto!important;max-height:none!important;overflow:visible!important}
+.payer-table-scroll thead th,.monthly-master thead th,.tablepanel thead th{position:static!important}
+.printonly .report table{max-width:100%!important;min-width:0!important}
+}
+
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
