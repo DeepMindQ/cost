@@ -45,6 +45,10 @@ header{border-top:4px solid var(--red);padding:13px 24px}header h1{font-size:19p
   .printonly .report .report-visuals .panel:has(.allocation-bars),.printonly .report .report-visuals .panel:has(.c-heat) { break-inside:auto!important;page-break-inside:auto!important; }
   .chart-tooltip,.adjustment-overlay,.analysis-fold,.financial-dock,.info-shade { display:none!important; }
 }
+/* Executive typography: uppercase headings, normal-case explanatory text. */
+header h1,.sectiontitle h2,.panel h2,.panel h3,.r-section,.c-title h3,.analysis-fold>summary,.investment-heading b,.financial-dock nav button:not(.adjustment-shortcut),.drawer-header h2,.c-filter>strong{text-transform:uppercase;letter-spacing:.45px;font-weight:650}
+header h1{font-size:19px;letter-spacing:.65px}.panel h2,.sectiontitle h2{letter-spacing:.5px}.c-title h3,.analysis-fold>summary{font-size:14px}.investment-heading b{font-size:12px;line-height:1.45}.financial-dock nav button{font-size:12px}.report .r-section{font-size:13px;letter-spacing:.6px}.report .r-cover h2{font-size:23px}.report .investment-heading b{font-size:11px}
+@media print{.printonly .report h2,.printonly .report h3,.printonly .report .investment-heading b{text-transform:uppercase;letter-spacing:.4px}}
 </style></head><body><div id="root"></div><script type="application/json" id="saved-state">null</script><script>/*
  React v16.0.0
  react.production.min.js
@@ -403,10 +407,10 @@ class Studio extends React.Component {
                         " "),
                     React.createElement("strong", null, l.item.name), this.info(l.item.name,this.itemExplanation(l)),
                     React.createElement("small", null,
-                        l.item.periodCount === 1 ? 'One-time' : l.item.periodCount + ' periods',
+                        l.item.periodCount === 1 ? 'One-time' : l.item.periodCount + ' months',
                         " \u00B7 ",
                         r.status,
-                        mixed ? ' · Mixed periods' : '')),
+                        mixed ? ' · Mixed monthly amounts' : '')),
                 React.createElement("td", null, this.money(F.cents(l.item.unitAED))),
                 React.createElement("td", null,
                     this.input(avg, v => this.change(k, this.parse(v)), locked, l.item.id),
@@ -471,32 +475,32 @@ this.report = (c, months) => {
  const rec=(pairs)=>pairs.map(([a,b])=>h('div',{className:'recline',key:a},h('span',null,a),h('strong',null,amount(b))));
  const opt=F.optimize(ITEMS,s,'balanced');
  return h('section',{className:'panel report'},
-  h('div',{className:'r-cover'},h('small',null,'PRIVATE & CONFIDENTIAL · UAE · MANAGEMENT REVIEW'),h('h2',null,'Financial Optimization & Decision Report'),h('p',null,'Working scenario: '+s.name+' · '+s.currency+' · '+new Date().toLocaleDateString()),h('small',null,'Submitted baseline: 29 November 2026 · Planning model, not actual expenditure recognition')),
+  h('div',{className:'r-cover'},h('small',null,'PRIVATE & CONFIDENTIAL · UAE · MANAGEMENT REVIEW'),h('h2',null,'UAE Investment Review'),h('p',null,'Working scenario: '+s.name+' · '+s.currency+' · '+new Date().toLocaleDateString()),h('small',null,'Proposed expenditure and funding allocations')),
   h('div',{className:'r-kpis'},[['Revised investment baseline',c.base],['Working funding',c.total],['Funding reduction',c.saving],['Planned cost reduction',c.costSaving]].map(([a,b])=>h('div',{key:a},h('small',null,a),h('strong',null,amount(b))))),
-  section('01 / Executive financial reconciliation'),
+  section('01 / Funding summary'),
   rec([['Gross planned cost reductions',c.gross],['Additional planned cost',c.adds],['Scheduled non-deposit provision',c.cost],['Recoverable deposits',c.deposit],['Scheduled cash',c.scheduled],['Agreed funding movement',c.approved],['Achala direct',c.direct],['Consultant managed',c.total-c.direct]]),
   h('p',null,'Funding reduction: '+(c.saving/c.base*100).toFixed(2)+'% · Reconciliation: '+(c.valid?'PASS — scheduled cash equals funding ceiling.':'FAIL')),
   h('p',null,'Target ceiling: '+(s.target===null?'Not set':amount(s.target))+' · Approved remaining capacity: '+amount(opt.capacity)+' · Target shortfall: '+(s.target===null?'Not applicable':amount(opt.shortfall))),
   h('small',null,'Reference rates: USD '+s.rates.USD+' / AED · EUR '+s.rates.EUR+' / AED. Values shown in '+s.currency+'.'),
-  section('Investment structure and monthly schedules','r-newpage'),
+  section('Investment breakdown and monthly schedules','r-newpage'),
   this.investmentGroups(c,true),
-  section('02 / Executive visual analysis','r-newpage'),
-  h('p',{className:'r-visual-note'},'All categories are included regardless of the dashboard filter. Charts reflect the current working scenario and selected display currency.'),
+  section('02 / Financial charts','r-newpage'),
+  h('p',{className:'r-visual-note'},'Charts show all categories in the working scenario.'),
   h('div',{className:'report-visuals'},this.cockpit(c,s,d,allMonths,true)),
-  section('03 / Category reconciliation','r-newpage'),
+  section('03 / Category comparison','r-newpage'),
   table(['Category','Submitted','Working','Funding reduction'],CATS.map(name=>[name,money(c.categories[name].base),money(c.categories[name].total),money(c.categories[name].base-c.categories[name].total)]).concat([['TOTAL',money(c.base),money(c.total),money(c.saving)]])),
-  section('04 / Current adjustments against revised baseline'),
+  section('04 / Current adjustments'),
   this.adjustments(c,true),
-  section('Detailed expenditure allocations'),
+  section('Expenditure details'),
   table(['Expenditure','Periods','Submitted','Working','Funding reduction','Decision / notes'],c.lines.map(l=>[l.item.name,l.item.periodCount,money(l.base),money(l.total),money(l.saving),l.row.status+(l.row.note?' · '+l.row.note:'')])),
-  section('05 / Payment calendar and funding responsibility','r-newpage'),
+  section('05 / Payment schedule','r-newpage'),
   table(['Payment month','Submitted','Working','Achala direct','Consultant managed'],months.map(m=>[m,money(c.originalMonths[m]||0),money(c.months[m]||0),money(c.directMonths[m]||0),money((c.months[m]||0)-(c.directMonths[m]||0))]).concat([['TOTAL',money(c.base-c.baseReserve),money(c.scheduled),money(F.sum(Object.values(c.directMonths))),money(c.scheduled-F.sum(Object.values(c.directMonths)))]])),
   h('small',null,'Payer transfers are not cost reductions.'),
   section('06 / Scenario comparison'),
   table(['Scenario','Funding ceiling','Planned cost','Scheduled cash','Funding reduction'],[{name:'Working · '+s.name,calc:c},...d.library.map(sc=>({name:sc.name+(d.agreed===sc.created?' · FINAL AGREED':''),calc:F.calculate(ITEMS,sc)}))].map(x=>[x.name,money(x.calc.total),money(x.calc.cost),money(x.calc.scheduled),money(x.calc.saving)])),
   section('07 / Management decisions'),
   table(['Expenditure','Decision','Owner','Evidence','Notes'],c.lines.map(l=>[l.item.name,l.row.status,l.row.owner||'—',l.row.reference||'—',l.row.note||'—'])),
-  h('p',null,'Prepared for management discussion · Financial Intelligence & Optimization Studio V9.7 · Private & confidential')
+  h('p',null,'Prepared for management discussion · UAE Investment & Cost Review V9.7 · Private & confidential')
  );
 };
     }
@@ -547,7 +551,7 @@ this.report = (c, months) => {
         if(s.rates.EUR!==BASE.rates.EUR)settings.push('EUR/AED reference rate: '+BASE.rates.EUR+' → '+s.rates.EUR);
         const open=l=>this.setState({tab:'Simulator',drawer:false,category:l.item.category,expanded:l.item.id,query:'',modified:false,filter:'All decisions'});
         return h('section',{className:'panel adjustment-register'},
-          h('div',{className:'sectiontitle'},h('div',null,h('small',null,'LIVE COMPARISON AGAINST REVISED BASELINE'),h('h3',null,'What has changed?')),h('strong',null,rows.length+' / '+ITEMS.length+' items adjusted')),
+          h('div',{className:'sectiontitle'},h('div',null,h('small',null,'CHANGES FROM REVISED BASELINE'),h('h3',null,'Current adjustments')),h('strong',null,rows.length+' adjusted')),
           h('div',{className:'adjustment-kpis'},[['Planned cost cuts',c.gross],['Planned cost additions',c.adds],['Net funding reduction',c.saving]].map(([label,v])=>h('div',{key:label},h('small',null,label),h('strong',{className:label==='Net funding reduction'&&v<0?'bad':''},this.amount(v))))),
           settings.length?h('p',null,'Scenario settings: '+settings.join(' · ')):null,
           rows.length?h('div',{className:'adjustment-scroll'},h('table',null,h('thead',null,h('tr',null,['Expenditure','Submitted total','Working total','Funding reduction','Exactly what changed'].map(t=>h('th',{key:t},t)))),h('tbody',null,rows.map(({l,changes})=>h('tr',{key:l.item.id,className:'changed'},h('td',null,reportMode?l.item.name:h('button',{className:'link',onClick:()=>open(l)},l.item.name+' ›'),h('small',null,l.item.category)),h('td',null,this.money(l.base)),h('td',null,this.money(l.total)),h('td',{className:l.saving<0?'bad':l.saving>0?'good':''},this.money(l.saving)),h('td',null,changes.map((v,j)=>h('div',{key:j},v))))))),h('p',{className:'adjustment-note'},'Amounts in '+s.currency+'. Positive funding reduction means lower funding; negative means an increase. Payment rescheduling and payer transfers are not savings.')):h('p',null,'No expenditure adjustments against the submitted baseline.'),
@@ -586,7 +590,7 @@ this.report = (c, months) => {
 
 
     fold(label,content){const h=React.createElement;return h('details',{className:'analysis-fold'},h('summary',null,label),h('div',{className:'fold-body'},content));}
-    financialExtras(c,months){const h=React.createElement,max=Math.max(1,...Object.values(c.categories).map(v=>Math.max(v.base,v.total)));return h('div',{className:'analytics'},h('section',{className:'panel'},h('h3',null,'Financial reconciliation'),[['Original submitted (historical)',F.cents(BASELINE.historicalFundingAED)],['Removed funding provision (historical)',-F.cents(BASELINE.removedReserveAED)],['Revised baseline',c.base],['Gross planned cost reductions',c.gross],['Additional planned cost',c.adds],['Planned cost reduction',c.costSaving],['Agreed funding movement',c.approved],['Recoverable deposit',c.deposit],['Deferred payment allocation',c.deferred],['Working investment',c.total]].map(([n,v])=>h('div',{className:'recline',key:n},h('span',null,n),h('strong',null,this.amount(v))))),h('section',{className:'panel'},h('h3',null,'Category variance'),CATS.map(k=>this.bar(k,c.categories[k].base,c.categories[k].total,max))),h('section',{className:'panel wide'},h('h3',null,'Funding responsibility by month'),months.map(m=>this.bar(m,c.directMonths[m]||0,(c.months[m]||0)-(c.directMonths[m]||0),Math.max(1,...Object.values(c.months)),'payer')),h('small',null,'Grey: Achala direct; red: consultant managed.')),h('section',{className:'panel wide'},h('h3',null,'Payment month reconciliation'),months.map(m=>h('div',{className:'recline',key:m},h('span',null,m),h('strong',null,this.amount(c.months[m]||0))))),h('section',{className:'panel wide'},h('h3',null,'Sensitivity — all eligible expenditure'),h('label',null,'Test reduction '+this.state.sensitivity+'%',h('input',{type:'range',min:0,max:100,value:this.state.sensitivity,onChange:e=>this.setState({sensitivity:Number(e.target.value)})})),c.lines.map(l=>({name:l.item.name,n:Math.min(capacity(l.row),Math.round(l.total*this.state.sensitivity/100))})).sort((a,b)=>b.n-a.n).map(x=>h('div',{className:'recline',key:x.name},h('span',null,x.name),h('strong',null,this.amount(x.n))))));}
+    financialExtras(c,months){const h=React.createElement,max=Math.max(1,...Object.values(c.categories).map(v=>Math.max(v.base,v.total)));return h('div',{className:'analytics'},h('section',{className:'panel'},h('h3',null,'Financial reconciliation'),[['Original submitted (historical)',F.cents(BASELINE.historicalFundingAED)],['Removed funding provision (historical)',-F.cents(BASELINE.removedReserveAED)],['Revised baseline',c.base],['Gross planned cost reductions',c.gross],['Additional planned cost',c.adds],['Planned cost reduction',c.costSaving],['Agreed funding movement',c.approved],['Recoverable deposit',c.deposit],['Deferred payment allocation',c.deferred],['Working investment',c.total]].map(([n,v])=>h('div',{className:'recline',key:n},h('span',null,n),h('strong',null,this.amount(v))))),h('section',{className:'panel'},h('h3',null,'Category comparison'),CATS.map(k=>this.bar(k,c.categories[k].base,c.categories[k].total,max))),h('section',{className:'panel wide'},h('h3',null,'Monthly payment responsibility'),months.map(m=>this.bar(m,c.directMonths[m]||0,(c.months[m]||0)-(c.directMonths[m]||0),Math.max(1,...Object.values(c.months)),'payer')),h('small',null,'Grey: Achala direct; red: consultant managed.')),h('section',{className:'panel wide'},h('h3',null,'Payment month reconciliation'),months.map(m=>h('div',{className:'recline',key:m},h('span',null,m),h('strong',null,this.amount(c.months[m]||0))))),h('section',{className:'panel wide'},h('h3',null,'Cost reduction analysis by item'),h('label',null,'Test reduction '+this.state.sensitivity+'%',h('input',{type:'range',min:0,max:100,value:this.state.sensitivity,onChange:e=>this.setState({sensitivity:Number(e.target.value)})})),c.lines.map(l=>({name:l.item.name,n:Math.min(capacity(l.row),Math.round(l.total*this.state.sensitivity/100))})).sort((a,b)=>b.n-a.n).map(x=>h('div',{className:'recline',key:x.name},h('span',null,x.name),h('strong',null,this.amount(x.n))))));}
     scenarioDetails(c,months){const h=React.createElement,d=this.state.data,agreed=d.library.find(x=>x.created===d.agreed),sc=[['Revised baseline',F.calculate(ITEMS,BASE)],['Working',c],...(agreed?[['Agreed',F.calculate(ITEMS,agreed)]]:[]),...this.state.compare.filter(k=>d.library[k]&&d.library[k]!==agreed).map(k=>[d.library[k].name,F.calculate(ITEMS,d.library[k])])];const table=(title,labels,get)=>h('section',{className:'panel'},h('h3',null,title),h('div',{className:'investment-table'},h('table',null,h('thead',null,h('tr',null,h('th',null,'Allocation'),sc.map(([n],i)=>h('th',{key:i},n)))),h('tbody',null,labels.map(k=>h('tr',{key:k},h('td',null,k),sc.map(([n,v],i)=>h('td',{key:i},this.money(get(v,k))))))))));return h('div',null,table('Investment groups',CATS,(v,k)=>v.categories[k].total),table('Monthly funding',Array.from(new Set([...months,...sc.flatMap(([n,v])=>Object.keys(v.months))])).sort(),(v,k)=>v.months[k]||0));}
     scenarioSummary(c){const h=React.createElement,d=this.state.data,agreed=d.library.find(x=>x.created===d.agreed);return h('div',{className:'scenario-summary'},[['Original proposal',F.cents(BASELINE.historicalFundingAED)],['Revised baseline',c.base],['Working scenario',c.total],['Agreed scenario',agreed?F.calculate(ITEMS,agreed).total:null]].map(([n,v])=>h('div',{key:n},h('small',null,n),h('strong',null,v===null?'Not agreed':this.amount(v)))));}
     investmentGroups(c,reportMode=false){
@@ -596,13 +600,13 @@ this.report = (c, months) => {
       const rows=c.lines,open=l=>this.setState({tab:'Simulator',drawer:false,category:l.item.category,expanded:l.item.id,query:'',modified:false,filter:'All decisions'});
       const table=(headers,body)=>h('div',{className:'investment-table'},h('table',null,h('thead',null,h('tr',null,headers.map(x=>h('th',{key:x},x)))),h('tbody',null,body.map((r,i)=>h('tr',{key:i},r.map((v,j)=>h('td',{key:j},v)))))));
       const classify=['One-time','Fixed consulting','Fixed operating','Variable operating','Operating contingency','Subscription','Recoverable'];
-      return h('section',{className:'panel investment-groups'},h('h2',null,'Investment structure and detailed breakup'),h('p',null,'Original submitted funding AED 179,672; excluded provision AED 1,624; revised comparison baseline AED 178,048. Six service months and eight funding months. Timing changes are not savings.'),
-      reportMode?h('div',{className:'investment-behavior'},classify.map(k=>{const a=rows.filter(l=>behavior(l)===k);return h('div',{key:k},h('small',null,k),h('strong',null,this.amount(F.sum(a.map(l=>l.total)))));})):this.fold('Fixed, variable and one-time cost classification',h('div',{className:'investment-behavior'},classify.map(k=>{const a=rows.filter(l=>behavior(l)===k);return h('div',{key:k},h('small',null,k),h('strong',null,this.amount(F.sum(a.map(l=>l.total)))));}))),
-      CATS.map(k=>{const a=rows.filter(l=>l.item.category===k),v=c.categories[k],expanded=reportMode||!!(this.state.groups||{})[k];return h('div',{className:'investment-group',key:k},h('button',{className:'investment-heading',onClick:()=>this.setState({groups:{...this.state.groups,[k]:!expanded}})},h('span',null,h('b',null,(expanded?'− ':'+ ')+k),h('small',null,titles[k]+' · '+a.length+' items')),h('span',null,h('small',null,'Submitted'),h('strong',null,this.amount(v.base))),h('span',null,h('small',null,'Working'),h('strong',null,this.amount(v.total))),h('span',null,h('small',null,'Reduction'),h('strong',null,this.amount(v.base-v.total)))),
+      return h('section',{className:'panel investment-groups'},h('h2',null,'Investment breakdown'),h('p',null,'Revised baseline: AED 178,048. Services: January–June 2027. Payments: December 2026–July 2027.'),
+      reportMode?h('div',{className:'investment-behavior'},classify.map(k=>{const a=rows.filter(l=>behavior(l)===k);return h('div',{key:k},h('small',null,k),h('strong',null,this.amount(F.sum(a.map(l=>l.total)))));})):this.fold('Cost classification',h('div',{className:'investment-behavior'},classify.map(k=>{const a=rows.filter(l=>behavior(l)===k);return h('div',{key:k},h('small',null,k),h('strong',null,this.amount(F.sum(a.map(l=>l.total)))));}))),
+      CATS.map(k=>{const a=rows.filter(l=>l.item.category===k),v=c.categories[k],expanded=reportMode||!!(this.state.groups||{})[k];return h('div',{className:'investment-group',key:k},h('button',{className:'investment-heading',onClick:()=>this.setState({groups:{...this.state.groups,[k]:!expanded}})},h('span',null,h('b',null,(expanded?'− ':'+ ')+k),h('small',null,titles[k])),h('span',null,h('small',null,'Submitted'),h('strong',null,this.amount(v.base))),h('span',null,h('small',null,'Working'),h('strong',null,this.amount(v.total))),h('span',null,h('small',null,'Reduction'),h('strong',null,this.amount(v.base-v.total)))),
       expanded&&(reportMode?table(['Expenditure','Cost behaviour','Months','Submitted per unit','Working total','Reduction','Available reduction capacity'],a.map(l=>[l.item.name,behavior(l),l.item.periodCount,this.money(F.cents(l.item.unitAED)),this.money(l.total),this.money(l.saving),this.money(capacity(l.row))])):h('div',{className:'investment-table'},h('table',null,h('thead',null,h('tr',null,['Expenditure','Submitted / month or unit','Working / month or unit','Full allocation','Reduction','Control'].map(t=>h('th',{key:t},t)))),h('tbody',null,a.map(this.row))))));}),
       h('h3',null,'Monthly funding requirement'),table(['Investment group',...fundingMonths,'Total'],CATS.map(k=>{const a=rows.filter(l=>l.item.category===k);return [k,...fundingMonths.map(m=>this.money(F.sum(a.flatMap(l=>l.row.entries.filter(e=>e.month===m).map(e=>e.amount))))),this.money(c.categories[k].total)];}).concat([['TOTAL',...fundingMonths.map(m=>this.money(c.months[m]||0)),this.money(c.scheduled)]])),
-      reportMode?h('div',null,h('h3',null,'Monthly expenditure / service allocation'),table(['Investment group',...MONTHS,'Total'],CATS.map(k=>{const a=rows.filter(l=>l.item.category===k);return [k,...MONTHS.map(m=>this.money(F.sum(a.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.categories[k].total)];}).concat([['TOTAL',...MONTHS.map(m=>this.money(F.sum(rows.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.total)]]))):this.fold('Monthly expenditure / service allocation',h('div',null,h('h3',null,'Monthly expenditure / service allocation'),table(['Investment group',...MONTHS,'Total'],CATS.map(k=>{const a=rows.filter(l=>l.item.category===k);return [k,...MONTHS.map(m=>this.money(F.sum(a.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.categories[k].total)];}).concat([['TOTAL',...MONTHS.map(m=>this.money(F.sum(rows.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.total)]])))),
-      h('small',null,'Recoverable deposit is not consumed expenditure. Expand any group to edit directly. Values use selected display currency.'));
+      reportMode?h('div',null,h('h3',null,'Monthly expenditure'),table(['Investment group',...MONTHS,'Total'],CATS.map(k=>{const a=rows.filter(l=>l.item.category===k);return [k,...MONTHS.map(m=>this.money(F.sum(a.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.categories[k].total)];}).concat([['TOTAL',...MONTHS.map(m=>this.money(F.sum(rows.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.total)]]))):this.fold('Monthly expenditure',h('div',null,h('h3',null,'Monthly expenditure'),table(['Investment group',...MONTHS,'Total'],CATS.map(k=>{const a=rows.filter(l=>l.item.category===k);return [k,...MONTHS.map(m=>this.money(F.sum(a.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.categories[k].total)];}).concat([['TOTAL',...MONTHS.map(m=>this.money(F.sum(rows.flatMap(l=>l.row.entries.filter((e,j)=>l.item.serviceMonths[j]===m).map(e=>e.amount))))),this.money(c.total)]])))),
+      h('small',null,'Expand a category to review or edit its costs. The refundable deposit is separate from expenditure.'));
     }
     info(title,body) {
         return React.createElement('button',{type:'button',className:'info-trigger',title:'Explain '+title,'aria-label':'Explain '+title,onClick:()=>this.setState({info:{title,body}})},'i');
@@ -635,7 +639,7 @@ this.report = (c, months) => {
         let run=c.base;const last=movements.length-1;const wf=movements.map(([label,n],i)=>{const prev=run; if(i>0&&i<last)run+=n;return {label,n,before:prev,after:run,lo:i===0||i===last?0:Math.min(prev,run),hi:i===0||i===last?n:Math.max(prev,run)};});const wm=Math.max(1,...wf.map(x=>x.hi));
         const waterfall=h('svg',{viewBox:'0 0 620 225',className:'c-svg',role:'img','aria-label':'Funding waterfall'},[0,.5,1].map(t=>h('g',{key:t},h('line',{x1:45,x2:610,y1:182-t*140,y2:182-t*140,stroke:'#e7e9ee'}),h('text',{x:40,y:186-t*140,textAnchor:'end',fontSize:9,fill:'#68707a'},money(wm*t)))),wf.map((x,i)=>{let px=65+i*105;return h('g',{key:x.label},h('rect',{x:px,y:182-x.hi/wm*140,width:55,height:(x.hi-x.lo)/wm*140,rx:2,fill:i===0?'#545c69':i===last?'#b80d19':x.n<0?'#18825e':'#b80d19'},),h('text',{x:px+27.5,y:Math.max(12,174-x.hi/wm*140),textAnchor:'middle',fontSize:10,fontWeight:600,fill:'#353b44'},money(x.n)),h('text',{x:px+27.5,y:202,textAnchor:'middle',fontSize:10,fill:'#555e69'},x.label),h('rect',{x:px-12,y:22,width:80,height:187,fill:'transparent',className:'chart-hit',...tip(x.label,i===0?['Starting investment: '+amount(x.n)]:i===last?['Current investment: '+amount(x.n),'Net funding reduction: '+amount(c.saving)]:['Before movement: '+amount(x.before),'Movement: '+amount(x.n),'After movement: '+amount(x.after),x.label==='Deposit'?'Recoverable deposit change, not planned cost savings.':'Planned cost movement.'])}));}));
         const quick=selected.slice().sort((a,b)=>b.total-a.total).slice(0,5);
-        const quickRows=quick.map(l=>{const k=ITEMS.indexOf(l.item),locked=F.protectedRow(l.row),mixed=new Set(l.row.entries.map(e=>e.amount)).size>1,avg=Math.round(l.total/l.row.entries.length);return h('div',{className:'c-mini',key:l.item.id},h('div',null,h('button',{className:'link',style:{fontSize:13,padding:0,textAlign:'left'},onClick:()=>open(l)},l.item.name+' ›'),this.info(l.item.name,this.itemExplanation(l)),h('small',null,l.item.periodCount+' period(s) · '+amount(l.total)+(locked?' · Protected':''))),h('div',{className:'c-edit'},this.input(avg,v=>this.change(k,this.parse(v)),locked,l.item.id+'quick'),h('input',{type:'range','aria-label':'Quick adjust '+l.item.name,min:l.row.min===null?0:l.row.min,max:l.row.max===null?Math.max(avg,F.cents(l.item.unitAED)*2,10000):l.row.max,step:Math.max(1,Math.min(1000,Math.round(F.cents(l.item.unitAED)/100))),value:avg,disabled:locked||mixed,onChange:e=>this.change(k,Number(e.target.value))})),h('b',{className:l.saving>=0?'good':'bad',style:{minWidth:65,textAlign:'right'}},money(l.saving)));});
+        const quickRows=quick.map(l=>{const k=ITEMS.indexOf(l.item),locked=F.protectedRow(l.row),mixed=new Set(l.row.entries.map(e=>e.amount)).size>1,avg=Math.round(l.total/l.row.entries.length);return h('div',{className:'c-mini',key:l.item.id},h('div',null,h('button',{className:'link',style:{fontSize:13,padding:0,textAlign:'left'},onClick:()=>open(l)},l.item.name+' ›'),this.info(l.item.name,this.itemExplanation(l)),h('small',null,(l.item.periodCount===1?'One-time':l.item.periodCount+' months')+' · '+amount(l.total)+(locked?' · Protected':''))),h('div',{className:'c-edit'},this.input(avg,v=>this.change(k,this.parse(v)),locked,l.item.id+'quick'),h('input',{type:'range','aria-label':'Quick adjust '+l.item.name,min:l.row.min===null?0:l.row.min,max:l.row.max===null?Math.max(avg,F.cents(l.item.unitAED)*2,10000):l.row.max,step:Math.max(1,Math.min(1000,Math.round(F.cents(l.item.unitAED)/100))),value:avg,disabled:locked||mixed,onChange:e=>this.change(k,Number(e.target.value))})),h('b',{className:l.saving>=0?'good':'bad',style:{minWidth:65,textAlign:'right'}},money(l.saving)));});
         const tree=selected.slice().sort((a,b)=>b.total-a.total);const treeMax=Math.max(1,...tree.map(l=>l.total));
         const treemap=h('div',{className:'allocation-bars'},tree.map(l=>h('div',{className:'allocation-line',key:l.item.id,...tip(l.item.name,['Revised baseline: '+amount(l.base),'Working allocation: '+amount(l.total),'Funding reduction: '+amount(l.saving),'Share of total funding: '+pct(l.total,c.total),'Decision: '+l.row.status])},h('button',{className:'link',onClick:()=>open(l)},l.item.name),h('div',{className:'track'},h('i',{style:{display:'block',height:'100%',width:(100*l.total/treeMax)+'%',background:colors[CATS.indexOf(l.item.category)]}})),h('strong',null,money(l.total)))));
         const sensitivity=selected.map(l=>({l,n:Math.min(capacity(l.row),Math.round(l.total*this.state.sensitivity/100))})).sort((a,b)=>b.n-a.n),sensMax=Math.max(1,...sensitivity.map(x=>x.n));
@@ -653,8 +657,8 @@ this.report = (c, months) => {
           h('thead',null,h('tr',null,h('th',null,'Expenditure'),heatMonths.map(m=>h('th',{key:m},monthLabel(m))),h('th',null,'Total'))),
           h('tbody',null,CATS.filter(name=>heatRows.some(l=>l.item.category===name)).flatMap(name=>{const group=heatRows.filter(l=>l.item.category===name);return [h('tr',{key:'group-'+name,className:'heat-category'},h('td',{colSpan:heatMonths.length+2},name)),...group.map(l=>h('tr',{key:l.item.id},h('td',null,l.item.name),heatMonths.map(m=>cell(l,m)),h('td',null,money(l.total))))];})),
           h('tfoot',null,h('tr',{className:'heat-total'},h('th',null,'TOTAL WORKING FUNDING'),heatTotals.map((v,j)=>h('th',{key:j,...tip(monthLabel(heatMonths[j]),['Total working funding: '+amount(v),'Scope: '+cat])},money(v))),h('th',null,money(heatTotal))))),
-          h('p',{className:heatValid?'good':'bad'},heatValid?'Reconciled: monthly scheduled payments equal the displayed funding allocation.':'RECONCILIATION FAILED — review before circulation.'),
-          h('small',null,'Payment month basis. January operations funded in January; consulting services January–June are paid February–July. No July operating or technology allocation.'));
+          h('p',{className:heatValid?'good':'bad'},heatValid?'Monthly payments reconcile to total funding.':'Monthly payments do not reconcile.'),
+          h('small',null,'Operating expenses are paid at the start of each month. Consulting fees are paid the following month. July includes the final consulting payment.'));
         const scenarioMonths=Array.from(new Set([...allMonths,...d.library.slice(-2).flatMap(sc=>Object.keys(F.calculate(ITEMS,sc).months))])).sort();
         const cumSeries=[{name:'Revised baseline',color:'#9da5b2',values:scenarioMonths.map((m,j)=>F.sum(scenarioMonths.slice(0,j+1).map(x=>c.originalMonths[x]||0)))},{name:'Working',color:'#b80d19',values:scenarioMonths.map((m,j)=>F.sum(scenarioMonths.slice(0,j+1).map(x=>c.months[x]||0)))},...d.library.slice(-2).map((sc,i)=>{const z=F.calculate(ITEMS,sc);return {name:sc.name,color:['#267d72','#6671a4'][i],values:scenarioMonths.map((m,j)=>F.sum(scenarioMonths.slice(0,j+1).map(x=>z.months[x]||0)))}})];
         const cumMax=Math.max(1,...cumSeries.flatMap(x=>x.values)),cx=i=>49+i*550/Math.max(1,scenarioMonths.length-1),cy=v=>181-v/cumMax*150;
@@ -670,31 +674,31 @@ this.report = (c, months) => {
           const paretoRows=selected.slice().sort((a,b)=>b.total-a.total).slice(0,10);let accum=0;
           const pareto=h('div',null,paretoRows.map(l=>{accum+=l.total;return h('div',{className:'c-sens',key:l.item.id,...tip(l.item.name,['Working allocation: '+amount(l.total),'Share of total: '+pct(l.total,c.total),'Cumulative share: '+pct(accum,c.total)])},h('span',null,l.item.name),h('div',{className:'track'},h('i',{style:{width:(c.total?100*l.total/c.total:0)+'%'}})),h('b',null,pct(accum,c.total)));}),h('small',null,'Bars: share of total funding. Right column: cumulative share of the ten largest allocations.'));
           return h('div',{className:'cockpit'},
-            panel('c-6','Funding composition','All categories · working funding',h('div',{className:'c-ring'},ring,catList)),
-            panel('c-6','Monthly funding profile','Scheduled cash',h('div',null,legend([['Revised baseline','#bdc3cd'],['Working','#b80d19']]),cash)),
-            panel('c-6','Funding movement waterfall','Gross reductions and additions separately identified',waterfall),
-            panel('c-6','Cumulative cash exposure','Submitted, working and latest two saved alternatives',h('div',null,legend(cumSeries.map(x=>[x.name,x.color])),cumulative)),
-            panel('c-6','Category variance','Submitted compared with working allocation',categoryBars),
-            panel('c-6','Funding responsibility by month','Scheduled cash · common absolute scale',payer),
-            panel('c-12','Expenditure allocation explorer','All 35 expenditure items · exact proportional bars',treemap),
-            panel('c-6','Expenditure concentration / Pareto','Ten largest working allocations',pareto),
-            panel('c-6','Sensitivity · approved reduction capacity','Maximum eligible reductions, not confirmed savings',h('div',null,printSens.slice(0,10).map(x=>h('div',{className:'c-sens',key:x.l.item.id,...tip(x.l.item.name,['Working allocation: '+amount(x.l.total),'Approved reduction capacity: '+amount(capacity(x.l.row)),'Displayed potential reduction: '+amount(x.n),'Not a confirmed saving.'])},h('span',null,x.l.item.name),h('div',{className:'track'},h('i',{style:{width:(x.n/maxSens*100)+'%'}})),h('b',null,money(x.n)))))),
-            panel('c-12','Monthly expenditure heatmap','All expenditure by payment month, including one-time items',heatRows.length?heat:h('p',null,'No expenditure.')),
+            panel('c-6','Investment by category','Working investment',h('div',{className:'c-ring'},ring,catList)),
+            panel('c-6','Monthly funding','Scheduled cash',h('div',null,legend([['Revised baseline','#bdc3cd'],['Working','#b80d19']]),cash)),
+            panel('c-6','Changes in funding','Cost reductions and increases',waterfall),
+            panel('c-6','Cumulative funding','Baseline, working and saved scenarios',h('div',null,legend(cumSeries.map(x=>[x.name,x.color])),cumulative)),
+            panel('c-6','Category comparison','Submitted compared with working allocation',categoryBars),
+            panel('c-6','Monthly payment responsibility','Company and consultant payments',payer),
+            panel('c-12','Expenditure by item','Working allocation by expenditure item',treemap),
+            panel('c-6','Largest expenditure items','Largest working allocations',pareto),
+            panel('c-6','Potential cost reductions','Based on approved minimum allocations',h('div',null,printSens.slice(0,10).map(x=>h('div',{className:'c-sens',key:x.l.item.id,...tip(x.l.item.name,['Working allocation: '+amount(x.l.total),'Approved reduction capacity: '+amount(capacity(x.l.row)),'Displayed potential reduction: '+amount(x.n),'Not a confirmed saving.'])},h('span',null,x.l.item.name),h('div',{className:'track'},h('i',{style:{width:(x.n/maxSens*100)+'%'}})),h('b',null,money(x.n)))))),
+            panel('c-12','Monthly payment schedule','Payments by month',heatRows.length?heat:h('p',null,'No expenditure.')),
             h('div',{className:'c-12 c-insights'},h('div',{className:'c-insight'},h('small',null,'TOP THREE EXPENDITURE ITEMS'),h('b',null,pct(con,c.total)),h('p',null,amount(con)+' of working funding.')),h('div',{className:'c-insight'},h('small',null,'PEAK PAYMENT MONTH · '+peak[0]),h('b',null,amount(peak[1])),h('p',null,pct(peak[1],c.scheduled)+' of scheduled cash.')),h('div',{className:'c-insight'},h('small',null,'APPROVED REDUCTION CAPACITY'),h('b',null,amount(opt.capacity)),h('p',null,s.target===null?'No target selected.':'Remaining gap: '+amount(opt.shortfall))))
           );
         }
         return h('div',{className:'cockpit simplified-cockpit'},
           h('div',{className:'c-12 c-filter'},h('strong',null,'Chart scope'),h('button',{onClick:()=>choose('All'),className:cat==='All'?'primary':''},'All expenditure'),cat!=='All'&&h('button',{onClick:()=>choose('All')},cat+' ×')),
-          panel('c-6','Funding composition','Select a category to explore',h('div',{className:'c-ring'},ring,catList)),
-          panel('c-6','Monthly funding profile',cat==='All'?'All scheduled cash':cat,h('div',null,legend([['Revised baseline','#bdc3cd'],['Working','#b80d19']]),cash)),
-          panel('c-6','Funding movement waterfall','Overall funding · cuts and increases shown separately',waterfall),
-          panel('c-6','Cumulative cash exposure','Overall scheduled funding · latest two saved alternatives',h('div',null,legend(cumSeries.map(x=>[x.name,x.color])),cumulative)),
-          h('div',{className:'c-12'},this.fold('Detailed monthly funding heatmap · 35 items',panel('c-12','Monthly expenditure heatmap','Actual payment months · all one-time and recurring items · click to edit',heatRows.length?heat:h('p',null,'No expenditure in the selected category.')))),
-          h('div',{className:'c-12'},this.fold('Advanced charts and optimization intelligence',h('div',{className:'cockpit'},panel('c-7','Live what-if controls',cat==='All'?'Five largest allocations · open full simulator for all 35':cat+' · five largest allocations',h('div',null,quickRows,h('button',{onClick:()=>selectTab('Simulator'),style:{marginTop:12}},'Explore all items →'))),
-          panel('c-5','Funding reconciliation','Overall ceiling · independent of category filter',h('div',null,[['Scheduled non-deposit provision',c.cost],['Recoverable deposit',c.deposit],['Scheduled cash requirement',c.scheduled],['Working funding ceiling',c.total],['Achala direct',c.direct],['Consultant managed',c.total-c.direct]].map(([a,b])=>h('div',{className:'recline',key:a},h('span',null,a),h('strong',null,amount(b)))),h('small',null,c.valid?'Financial reconciliation passed':'Financial reconciliation failed'))),
-          panel('c-12','Expenditure allocation explorer','Exact proportional allocation bars · select any item to edit',treemap),
-          panel('c-6','Sensitivity · approved floors','Potential reduction, not an approved saving',h('div',null,h('label',null,'Test reduction '+this.state.sensitivity+'%',h('input',{type:'range',min:0,max:100,value:this.state.sensitivity,onChange:e=>this.setState({sensitivity:Number(e.target.value)})})),sensitivity.slice(0,10).map(x=>h('div',{className:'c-sens',key:x.l.item.id,...tip(x.l.item.name,['Working allocation: '+amount(x.l.total),'Approved reduction capacity: '+amount(capacity(x.l.row)),'Displayed potential reduction: '+amount(x.n),'Not a confirmed saving.'])},h('span',null,x.l.item.name),h('div',{className:'track'},h('i',{style:{width:(x.n/sensMax*100)+'%'}})),h('b',null,money(x.n)))),h('small',null,'Items without approved reduction floors show zero capacity.'))),
-          panel('c-6','Optimization target','Management-approved constraints only',h('div',null,h('div',{className:'recline'},h('span',null,'Target ceiling'),h('strong',null,s.target===null?'Not set':amount(s.target))),h('div',{className:'recline'},h('span',null,'Funding reduction to date'),h('strong',null,amount(c.saving))),h('div',{className:'recline'},h('span',null,'Remaining approved capacity'),h('strong',null,amount(opt.capacity))),h('div',{className:'recline'},h('span',null,'Target shortfall'),h('strong',null,s.target===null?'—':amount(opt.shortfall))),h('button',{className:'primary',onClick:()=>this.setState({tab:'Simulator',mode:'Target'})},'Set target / preview optimization'))),h('div',{className:'c-12 c-insights'},h('div',{className:'c-insight'},h('small',null,'TOP THREE EXPENDITURE ITEMS'),h('b',null,pct(con,c.total)),h('p',null,amount(con)+' of working funding.')),h('div',{className:'c-insight'},h('small',null,'PEAK PAYMENT MONTH · '+peak[0]),h('b',null,amount(peak[1])),h('p',null,pct(peak[1],c.scheduled)+' of scheduled cash.')),h('div',{className:'c-insight'},h('small',null,'APPROVED REDUCTION CAPACITY'),h('b',null,amount(opt.capacity)),h('p',null,s.target===null?'No target selected. Approve floors in Simulator.':'Remaining gap: '+amount(opt.shortfall)))),h('section',{className:'panel c-12'},h('h3',null,'Approved reduction opportunities'),h('p',null,'Only unlocked items with approved minimums are included.'),...selected.filter(l=>capacity(l.row)>0).sort((a,b)=>capacity(b.row)-capacity(a.row)).map(l=>this.bar(l.item.name,0,capacity(l.row),Math.max(1,...selected.map(x=>capacity(x.row))),'capacity')),!selected.some(l=>capacity(l.row)>0)&&h('p',null,'No approved reduction capacity. Set minimums in Investment simulator.')))))
+          panel('c-6','Investment by category','Select a category to filter',h('div',{className:'c-ring'},ring,catList)),
+          panel('c-6','Monthly funding',cat==='All'?'All scheduled cash':cat,h('div',null,legend([['Revised baseline','#bdc3cd'],['Working','#b80d19']]),cash)),
+          panel('c-6','Changes in funding','Revised baseline to working investment',waterfall),
+          panel('c-6','Cumulative funding','Baseline, working and saved scenarios',h('div',null,legend(cumSeries.map(x=>[x.name,x.color])),cumulative)),
+          h('div',{className:'c-12'},this.fold('Monthly funding breakdown',panel('c-12','Monthly payment schedule','Select a payment to edit',heatRows.length?heat:h('p',null,'No expenditure in the selected category.')))),
+          h('div',{className:'c-12'},this.fold('Additional financial analysis',h('div',{className:'cockpit'},panel('c-7','Quick cost adjustments',cat==='All'?'Largest allocations':cat+' · Largest allocations',h('div',null,quickRows,h('button',{onClick:()=>selectTab('Simulator'),style:{marginTop:12}},'Explore all items →'))),
+          panel('c-5','Funding reconciliation','All expenditure categories',h('div',null,[['Scheduled non-deposit provision',c.cost],['Recoverable deposit',c.deposit],['Scheduled cash requirement',c.scheduled],['Working funding ceiling',c.total],['Achala direct',c.direct],['Consultant managed',c.total-c.direct]].map(([a,b])=>h('div',{className:'recline',key:a},h('span',null,a),h('strong',null,amount(b)))),h('small',null,c.valid?'Funding reconciled':'Funding does not reconcile'))),
+          panel('c-12','Expenditure by item','Select an expenditure to edit',treemap),
+          panel('c-6','Cost reduction analysis','Based on approved minimum allocations',h('div',null,h('label',null,'Test reduction '+this.state.sensitivity+'%',h('input',{type:'range',min:0,max:100,value:this.state.sensitivity,onChange:e=>this.setState({sensitivity:Number(e.target.value)})})),sensitivity.slice(0,10).map(x=>h('div',{className:'c-sens',key:x.l.item.id,...tip(x.l.item.name,['Working allocation: '+amount(x.l.total),'Approved reduction capacity: '+amount(capacity(x.l.row)),'Displayed potential reduction: '+amount(x.n),'Not a confirmed saving.'])},h('span',null,x.l.item.name),h('div',{className:'track'},h('i',{style:{width:(x.n/sensMax*100)+'%'}})),h('b',null,money(x.n)))),h('small',null,'Set a minimum allocation to calculate potential reductions.'))),
+          panel('c-6','Funding target','Based on approved minimum allocations',h('div',null,h('div',{className:'recline'},h('span',null,'Target ceiling'),h('strong',null,s.target===null?'Not set':amount(s.target))),h('div',{className:'recline'},h('span',null,'Funding reduction to date'),h('strong',null,amount(c.saving))),h('div',{className:'recline'},h('span',null,'Remaining approved capacity'),h('strong',null,amount(opt.capacity))),h('div',{className:'recline'},h('span',null,'Target shortfall'),h('strong',null,s.target===null?'—':amount(opt.shortfall))),h('button',{className:'primary',onClick:()=>this.setState({tab:'Simulator',mode:'Target'})},'Set target / preview optimization'))),h('div',{className:'c-12 c-insights'},h('div',{className:'c-insight'},h('small',null,'TOP THREE EXPENDITURE ITEMS'),h('b',null,pct(con,c.total)),h('p',null,amount(con)+' of working funding.')),h('div',{className:'c-insight'},h('small',null,'PEAK PAYMENT MONTH · '+peak[0]),h('b',null,amount(peak[1])),h('p',null,pct(peak[1],c.scheduled)+' of scheduled cash.')),h('div',{className:'c-insight'},h('small',null,'APPROVED REDUCTION CAPACITY'),h('b',null,amount(opt.capacity)),h('p',null,s.target===null?'No target selected. Approve floors in Simulator.':'Remaining gap: '+amount(opt.shortfall)))),h('section',{className:'panel c-12'},h('h3',null,'Available reductions'),h('p',null,'Includes unlocked expenditure with approved minimums.'),...selected.filter(l=>capacity(l.row)>0).sort((a,b)=>capacity(b.row)-capacity(a.row)).map(l=>this.bar(l.item.name,0,capacity(l.row),Math.max(1,...selected.map(x=>capacity(x.row))),'capacity')),!selected.some(l=>capacity(l.row)>0)&&h('p',null,'No approved reductions available. Set minimum allocations in the simulator.')))))
         );
     }
 
@@ -730,8 +734,8 @@ this.report = (c, months) => {
                 React.createElement("div", null,
                     React.createElement("small", null, "PRIVATE & CONFIDENTIAL / UAE"),
                     React.createElement("h1", null,
-                        "Financial Intelligence & Optimization Studio ",
-                        React.createElement("b", null, "V9.7"))),
+                        "UAE Investment & Cost Review ",
+                        React.createElement("b", {title:'Version 9.7'}, ""))),
                 React.createElement("div", { className: "headtools" },
                     React.createElement("select", { "aria-label": "Currency", value: s.currency, onChange: (e) => this.commit('Currency changed', x => x.scenario.currency = e.target.value) }, ['AED', 'USD', 'EUR'].map(v => React.createElement("option", { key: v }, v))),
                     React.createElement("button", { onClick: this.undo, disabled: !this.state.history.length }, "Undo"),
@@ -758,12 +762,12 @@ this.report = (c, months) => {
             React.createElement("main", null,
                 this.state.tab === "Executive cockpit" && this.investmentGroups(c),
                 this.state.tab === "Executive cockpit" && this.cockpit(c,s,d,allMonths),
-                this.state.tab === 'Executive cockpit' && this.fold('Detailed financial reconciliation',this.financialExtras(c,allMonths)),
+                this.state.tab === 'Executive cockpit' && this.fold('Financial reconciliation',this.financialExtras(c,allMonths)),
                 this.state.tab === 'Simulator' && React.createElement(Fragment, null,
                     React.createElement("div", { className: "sectiontitle" },
                         React.createElement("div", null,
-                            React.createElement("small", null, "LIVE WORKSPACE"),
-                            React.createElement("h2", null, "Expenditure simulation")),
+                            React.createElement("small", null, "COST REVIEW"),
+                            React.createElement("h2", null, "Investment simulator")),
                         React.createElement("small", null, "Changes saved automatically")),
                     React.createElement("div", { className: "modes" }, ['Manual', 'Target', 'Constraints', 'Direct provisioning'].map(m => React.createElement("button", { key: m, className: m === this.state.mode ? 'active' : '', onClick: () => this.setState({ mode: m, preview: null }) }, m))),
                     React.createElement("section", { className: "panel mode" },
@@ -835,8 +839,8 @@ this.report = (c, months) => {
                                 React.createElement("tbody", null, rows.map(this.row)))))),
                 this.state.tab === 'Scenarios' && React.createElement(Fragment, null,
                     this.scenarioSummary(c),
-                    this.fold('Data backup and currency settings (optional)',React.createElement("section", { className: "panel" },
-                        React.createElement("h3", null, "Data backup and currency settings"),
+                    this.fold('Backup and currency settings',React.createElement("section", { className: "panel" },
+                        React.createElement("h3", null, "Backup and currency settings"),
                         React.createElement("div", { className: "actions" },
                             React.createElement("button", { className: "primary", onClick: this.save }, "Download portable HTML"),
                             React.createElement("button", { onClick: () => download('Achala_V9_backup.json', JSON.stringify(d, null, 2), 'application/json') }, "JSON backup"),
@@ -861,8 +865,8 @@ this.report = (c, months) => {
                             React.createElement("label", null,
                                 "EUR per AED",
                                 React.createElement("input", { type: "number", step: "any", key: 'eur' + s.rates.EUR, defaultValue: s.rates.EUR, onBlur: (e) => this.commit('EUR rate updated', x => x.scenario.rates.EUR = Number(e.target.value)) }))),
-                        React.createElement("p", null, "Changes are saved automatically in this browser. Portable HTML is a standalone editable copy; JSON is a full recovery backup; CSV is for spreadsheet analysis. Currency rates are offline planning inputs."))),
-                    this.fold('Compare investment groups and monthly funding',this.scenarioDetails(c,allMonths)),
+                        React.createElement("p", null, "Changes are saved in this browser. Use HTML for a shareable copy, JSON for recovery, or CSV for Excel. Exchange rates are planning assumptions."))),
+                    this.fold('Category and monthly comparison',this.scenarioDetails(c,allMonths)),
                     React.createElement("div", { className: "sectiontitle" },
                         React.createElement("div", null,
                             React.createElement("small", null, "ALTERNATIVES"),
@@ -897,7 +901,7 @@ this.report = (c, months) => {
                                     } } }, "Delete")))),
                         !d.library.length && React.createElement("p", null, "No saved alternatives. Capture the working scenario to compare it later.")),
                     React.createElement("section", { className: "panel" },
-                        React.createElement("h3", null, "Item-level comparison"),
+                        React.createElement("h3", null, "Expenditure comparison"),
                         React.createElement("p", null, "Comparison uses the current display exchange rate for all scenarios."),
                         React.createElement("table", null,
                             React.createElement("thead", null,
@@ -962,11 +966,11 @@ this.report = (c, months) => {
                     React.createElement("div", { className: "sectiontitle" },
                         React.createElement("div", null,
                             React.createElement("small", null, "MANAGEMENT REPORT"),
-                            React.createElement("h2", null, "Financial statement")),
+                            React.createElement("h2", null, "Management report")),
                         React.createElement("div", {className:"actions"},React.createElement("span", { className: "pill" }, c.valid ? 'Reconciled' : 'Invalid'),React.createElement("button",{className:"primary",disabled:!c.valid,onClick:()=>window.print()},"Print / PDF"))),
                     this.report(c, allMonths))),
             React.createElement("div", { className: "printonly" }, this.report(c, allMonths)),
-            React.createElement("footer", null, "Achala \u00B7 Financial planning model \u00B7 No actual expenditure recognition implied \u00B7 V9.7 streamlined build"));
+            React.createElement("footer", null, "ACHALA | PRIVATE & CONFIDENTIAL"));
     }
 }
 ReactDOM.render(React.createElement(Studio, null), document.getElementById('root'));
